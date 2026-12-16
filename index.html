@@ -8802,6 +8802,14 @@ function calcularPrecioItemWO(item, pais, calc) {
 function renderPestanaMundo(calc) {
   if (!$('box-wo-tienda')) return;
   const m = asegurarMundo();
+  const listaMundoWO = getCatalogoMundo();
+  if (Array.isArray(listaMundoWO) && listaMundoWO.length > 0) {
+    window._KAESTRA_MUNDO = listaMundoWO;
+    const selIO = document.getElementById('sel-io-catalogo');
+    if (selIO && selIO.options.length <= 1 && window.InventoryOps) {
+      window.InventoryOps.refrescar();
+    }
+  }
   const pais = getPaisActualWO();
   const divisaLocal = pais.Divisa_O_Origen || 'Asark';
   const tasaLocal = parseNumWO(pais.Precio_Base_Asark) || TASAS_DIVISA[divisaLocal] || 1;
@@ -13166,7 +13174,6 @@ document.addEventListener('DOMContentLoaded', () => {
     'Dardos': 20
   };
 
-  
   const EFECTOS_CONSUMIBLES = [
     { match: /suero regenerativo|poción de curación mayor|superior/i, tipo: 'curar', dados: '4d4+4', desc: 'Restaura 4d4 + 4 PG.' },
     { match: /poción suprema|elixir vital/i, tipo: 'curar', dados: '8d4+8', desc: 'Restaura 8d4 + 8 PG.' },
@@ -13180,13 +13187,17 @@ document.addEventListener('DOMContentLoaded', () => {
   let ultimoIdPJ = null;
   let observadorAtaques = null;
   let refrescandoAtaques = false;
+  let enRefrescoIO = false;
+  let cacheMundoIO = [];
+  let cargandoMundoIO = false;
 
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function getPJ() {
@@ -13195,11 +13206,52 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getCatalogos() {
-    try { if (typeof CATALOGOS !== 'undefined' && CATALOGOS) return CATALOGOS; } catch (e) {}
-    return window.CATALOGOS || window.DB || {};
+    
+    try {
+      if (typeof DB !== 'undefined' && DB && Array.isArray(DB.Catalogo_Mundo) && DB.Catalogo_Mundo.length > 0) {
+        cacheMundoIO = DB.Catalogo_Mundo;
+        window._KAESTRA_MUNDO = DB.Catalogo_Mundo;
+        return { Catalogo_Mundo: DB.Catalogo_Mundo };
+      }
+    } catch (e) {}
+
+    
+    if (Array.isArray(window._KAESTRA_MUNDO) && window._KAESTRA_MUNDO.length > 0) {
+      cacheMundoIO = window._KAESTRA_MUNDO;
+      return { Catalogo_Mundo: window._KAESTRA_MUNDO };
+    }
+
+    
+    if (cacheMundoIO.length > 0) {
+      return { Catalogo_Mundo: cacheMundoIO };
+    }
+
+    
+    if (!cargandoMundoIO && typeof google !== 'undefined' && google.script && google.script.run) {
+      cargandoMundoIO = true;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          cargandoMundoIO = false;
+          const lista = (res && res.catalogos && res.catalogos.Catalogo_Mundo) || [];
+          if (Array.isArray(lista) && lista.length > 0) {
+            cacheMundoIO = lista;
+            window._KAESTRA_MUNDO = lista;
+            poblarSelectorCatalogo();
+          }
+        })
+        .withFailureHandler(function () {
+          cargandoMundoIO = false;
+        })
+        .obtenerCatalogos();
+    }
+
+    return { Catalogo_Mundo: [] };
   }
 
-  function toast(msg) {
+  function toast(msg, esError) {
+    try {
+      if (typeof showToast === 'function') { showToast(msg, !!esError); return; }
+    } catch (e) {}
     if (typeof window.mostrarToast === 'function') {
       window.mostrarToast(msg);
       return;
@@ -13215,10 +13267,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function refrescarApp() {
+    if (enRefrescoIO) return;
+    enRefrescoIO = true;
+    try {
+      if (typeof recalcularYRenderizar === 'function') { recalcularYRenderizar(false); return; }
+    } catch (e) {}
     try {
       if (typeof renderizarTodo === 'function') { renderizarTodo(); return; }
     } catch (e) {}
     if (typeof window.renderizarTodo === 'function') window.renderizarTodo();
+    enRefrescoIO = false;
   }
 
   function tirarExpresion(expr) {
@@ -13252,7 +13310,6 @@ document.addEventListener('DOMContentLoaded', () => {
    
   function obtenerFuerzaTotal() {
     const cur = getPJ();
-    
     const cards = document.querySelectorAll('#stats-container .stat-card, #stats-container > div');
     for (let i = 0; i < cards.length; i++) {
       const txt = (cards[i].textContent || '').toUpperCase();
@@ -13264,7 +13321,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     }
-    
     if (cur) {
       const base = Number(
         (cur.stats && cur.stats.FUE) ||
@@ -13285,8 +13341,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const selEsp = document.getElementById('sel-especie');
     const infoEsp = document.getElementById('box-especie-info');
     const texto = [
-      selLin ? selLin.options[selLin.selectedIndex]?.text : '',
-      selEsp ? selEsp.options[selEsp.selectedIndex]?.text : '',
+      selLin && selLin.selectedIndex >= 0 ? selLin.options[selLin.selectedIndex].text : '',
+      selEsp && selEsp.selectedIndex >= 0 ? selEsp.options[selEsp.selectedIndex].text : '',
       infoEsp ? infoEsp.textContent : ''
     ].join(' ').toLowerCase();
 
@@ -13309,7 +13365,6 @@ document.addEventListener('DOMContentLoaded', () => {
       lbs += escTxt.indexOf('magnético') !== -1 ? 2 : 6;
     }
 
-    
     const filas = document.querySelectorAll('#tbody-ataques tr');
     filas.forEach(tr => {
       const t = (tr.textContent || '').toLowerCase();
@@ -13317,7 +13372,6 @@ document.addEventListener('DOMContentLoaded', () => {
       lbs += /pesada|dos manos|alabarda|espadón|mosquete|pica/i.test(t) ? 7 : 3;
     });
 
-    
     const viales = Number((document.getElementById('inp-viales-termis') || {}).value) || 0;
     const cargas = Number((document.getElementById('inp-cargas-seel') || {}).value) || 0;
     lbs += viales * 0.5 + cargas * 0.25;
@@ -13343,7 +13397,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const pesoBase = estimarPesoEquipoBase();
     const oro = Number((document.getElementById('inp-oro') || {}).value) || 0;
-    const pesoMonedas = oro / 50; 
+    const pesoMonedas = oro / 50;
 
     const totalLb = Math.round((pesoMochila + pesoBase + pesoMonedas) * 10) / 10;
     return {
@@ -13374,11 +13428,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const actual = Number((inpPg && inpPg.value) || (cur && cur.pgActual) || 0);
     const nuevo = Math.min(maxPg, actual + cantidad);
     if (cur) cur.pgActual = nuevo;
-    if (inpPg) {
-      inpPg.value = nuevo;
-      inpPg.dispatchEvent(new Event('change', { bubbles: true }));
-      inpPg.dispatchEvent(new Event('input', { bubbles: true }));
-    }
+    if (inpPg) inpPg.value = nuevo;
     refrescarApp();
     return { antes: actual, despues: nuevo, max: maxPg };
   }
@@ -13388,7 +13438,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const inpPf = document.getElementById('inp-fractura') || document.getElementById('inp-pf');
     let actual = 0;
     if (cur) {
-      if (typeof cur.pf !== 'undefined') actual = Number(cur.pf) || 0;
+      if (typeof cur.pfManual !== 'undefined') actual = Number(cur.pfManual) || 0;
+      else if (typeof cur.pf !== 'undefined') actual = Number(cur.pf) || 0;
       else if (typeof cur.fractura !== 'undefined') actual = Number(cur.fractura) || 0;
       else if (typeof cur.puntosFractura !== 'undefined') actual = Number(cur.puntosFractura) || 0;
     } else if (inpPf) {
@@ -13396,14 +13447,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const nuevo = Math.max(0, actual + delta);
     if (cur) {
-      if (typeof cur.pf !== 'undefined') cur.pf = nuevo;
+      if (typeof cur.pfManual !== 'undefined') cur.pfManual = nuevo;
+      else if (typeof cur.pf !== 'undefined') cur.pf = nuevo;
       else if (typeof cur.fractura !== 'undefined') cur.fractura = nuevo;
-      else cur.puntosFractura = nuevo;
+      else cur.pfManual = nuevo;
     }
-    if (inpPf) {
-      inpPf.value = nuevo;
-      inpPf.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    if (inpPf) inpPf.value = nuevo;
     refrescarApp();
     return { antes: actual, despues: nuevo };
   }
@@ -13411,13 +13460,22 @@ document.addEventListener('DOMContentLoaded', () => {
   function aplicarAjustePR(delta) {
     const cur = getPJ();
     if (!cur) return null;
-    const antes = Number(cur.prActual != null ? cur.prActual : (cur.pr || 0));
     const maxEl = document.getElementById('lbl-pr-resumen');
     let maxPr = 20;
     if (maxEl) {
       const m = maxEl.textContent.match(/\/\s*(\d+)/);
       if (m) maxPr = Number(m[1]);
     }
+
+    if (typeof cur.prGastados !== 'undefined') {
+      const gastAntes = Number(cur.prGastados) || 0;
+      const gastNuevo = Math.max(0, Math.min(maxPr, gastAntes - delta));
+      cur.prGastados = gastNuevo;
+      refrescarApp();
+      return { antes: Math.max(0, maxPr - gastAntes), despues: Math.max(0, maxPr - gastNuevo), max: maxPr };
+    }
+
+    const antes = Number(cur.prActual != null ? cur.prActual : (cur.pr || 0));
     const nuevo = Math.max(0, Math.min(maxPr, antes + delta));
     cur.prActual = nuevo;
     refrescarApp();
@@ -13429,14 +13487,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const inp = document.getElementById('inp-viales-termis');
       const cur = getPJ();
       const cant = Number((inp && inp.value) || (cur && cur.vialesTermis) || 0);
-      if (cant <= 0) { toast('No te quedan Viales de Termis Médico.'); return; }
+      if (cant <= 0) { toast('No te quedan Viales de Termis Médico.', true); return; }
 
       const nuevaCant = cant - 1;
       if (cur) cur.vialesTermis = nuevaCant;
-      if (inp) {
-        inp.value = nuevaCant;
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+      if (inp) inp.value = nuevaCant;
+
       const tir = tirarExpresion('2d4+2');
       const hp = aplicarCuracionPG(tir.total);
       toast('🧪 Vial de Termis usado (' + tir.detalle + '): PG ' + hp.antes + ' → ' + hp.despues + '/' + hp.max + '. Quedan ' + nuevaCant + '.');
@@ -13445,14 +13501,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const inp = document.getElementById('inp-cargas-seel');
       const cur = getPJ();
       const cant = Number((inp && inp.value) || (cur && cur.cargasSeel) || 0);
-      if (cant <= 0) { toast('No te quedan Cargas de Seel Refinado.'); return; }
+      if (cant <= 0) { toast('No te quedan Cargas de Seel Refinado.', true); return; }
 
       const nuevaCant = cant - 1;
       if (cur) cur.cargasSeel = nuevaCant;
-      if (inp) {
-        inp.value = nuevaCant;
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+      if (inp) inp.value = nuevaCant;
+
       const pr = aplicarAjustePR(1);
       toast('⚡ Carga de Seel aplicada: +1 PR' + (pr ? ' (' + pr.antes + ' → ' + pr.despues + '/' + pr.max + ')' : '') + '. Quedan ' + nuevaCant + '.');
       renderInventarioUI();
@@ -13464,7 +13518,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!cur || !cur.mochila[index]) return;
     const item = cur.mochila[index];
     if ((Number(item.cantidad) || 0) <= 0) {
-      toast('Sin unidades disponibles de ' + item.nombre + '.');
+      toast('Sin unidades disponibles de ' + item.nombre + '.', true);
       return;
     }
 
@@ -13511,7 +13565,6 @@ document.addEventListener('DOMContentLoaded', () => {
       '<div class="io-carry-bar"><div id="bar-io-carga" class="io-carry-fill" style="width:0%;"></div></div>' +
       '<div id="lbl-io-carga-alerta" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:10px;"></div>' +
 
-      '<!-- ACCESOS RÁPIDOS SINCRONIZADOS CON PESTAÑA 5 (TERMIS Y SEEL) -->' +
       '<div class="io-quick-row">' +
         '<div class="io-quick-card termis">' +
           '<div><strong>🧪 Viales de Termis Médico</strong><div style="font-size:0.72rem;color:var(--text-muted);">Cura 2d4+2 PG · Sincronizado con Pestaña 5</div></div>' +
@@ -13529,7 +13582,6 @@ document.addEventListener('DOMContentLoaded', () => {
         '</div>' +
       '</div>' +
 
-      '<!-- AÑADIR OBJETO DESDE CATÁLOGO KAESTRA O MANUAL -->' +
       '<div class="io-add-bar form-row" style="align-items:end;margin-bottom:8px;">' +
         '<div style="flex:2;min-width:210px;">' +
           '<label for="sel-io-catalogo">Añadir rápido desde Catálogo de Kaestra</label>' +
@@ -13550,7 +13602,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       '<div id="box-io-lista" class="io-list"></div>';
 
-    
     const lblTxt = document.querySelector('label[for="txt-inventario"]');
     txtInv.parentNode.insertBefore(wrap, lblTxt || txtInv);
     if (lblTxt) lblTxt.textContent = 'Notas Libres de Inventario y Pertenencias (Respaldo)';
@@ -13567,19 +13618,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!sel) return;
     const cats = getCatalogos();
     const mundo = Array.isArray(cats.Catalogo_Mundo) ? cats.Catalogo_Mundo : [];
-    const validos = mundo.filter(r =>
-      ['Consumible', 'Material_Magia', 'Equipo_Especial', 'Gastronomia'].indexOf(String(r.Tipo_Registro)) !== -1
-    );
+
+    const norm = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const permitidos = ['consumible', 'material_magia', 'equipo_especial', 'gastronomia'];
+
+    const validos = mundo.filter(r => {
+      const tipo = norm(r.Tipo_Registro);
+      const nom = String(r.Nombre || '').trim();
+      return nom !== '' && permitidos.indexOf(tipo) !== -1;
+    });
 
     if (!validos.length) {
       sel.innerHTML = '<option value="">(Catálogo cargando...)</option>';
       return;
     }
 
-    sel.innerHTML = '<option value="">-- Elegir consumible, componente o equipo --</option>' +
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">-- Elegir consumible, componente o equipo (' + validos.length + ') --</option>' +
       validos.map(it =>
         '<option value="' + esc(it.ID) + '">[' + esc(it.Tipo_Registro) + '] ' + esc(it.Nombre) + '</option>'
       ).join('');
+    if (prev) sel.value = prev;
   }
 
   function pesoSugeridoPorTipo(tipo, nombre) {
@@ -13636,7 +13695,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function agregarManual() {
     const nom = String((document.getElementById('inp-io-nom') || {}).value || '').trim();
-    if (!nom) { toast('Escribe el nombre del objeto.'); return; }
+    if (!nom) { toast('Escribe el nombre del objeto.', true); return; }
     const tipo = (document.getElementById('sel-io-tipo') || {}).value || 'Equipo';
     const qty = Math.max(1, Number((document.getElementById('inp-io-qty') || {}).value) || 1);
     const peso = Math.max(0, Number((document.getElementById('inp-io-peso') || {}).value) || 0);
@@ -13680,7 +13739,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const cur = asegurarEstructurasPJ();
     if (!cur) return;
 
-    
     const viales = Number((document.getElementById('inp-viales-termis') || {}).value || cur.vialesTermis || 0);
     const cargas = Number((document.getElementById('inp-cargas-seel') || {}).value || cur.cargasSeel || 0);
     const elT = document.getElementById('lbl-io-termis-qty');
@@ -13688,7 +13746,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (elT) elT.textContent = String(viales);
     if (elS) elS.textContent = String(cargas);
 
-    
     const carga = calcularCargaTotal();
     const lblCarga = document.getElementById('lbl-io-carga');
     const barCarga = document.getElementById('bar-io-carga');
@@ -13710,7 +13767,6 @@ document.addEventListener('DOMContentLoaded', () => {
           : ' · Incluye armadura, armas, munición, mochila y monedas.');
     }
 
-    
     const box = document.getElementById('box-io-lista');
     if (!box) return;
     if (!cur.mochila.length) {
@@ -13770,7 +13826,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const celdas = tr.querySelectorAll('td');
         if (celdas.length < 5) return;
 
-        
         const viejo = celdas[0].querySelector('.io-ammo-inline');
         if (viejo) viejo.remove();
 
@@ -13807,7 +13862,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tbody = document.getElementById('tbody-ataques');
     const cur = asegurarEstructurasPJ();
     if (!tbody || !cur) return;
-    const tableWrap = tbody.closest('table')?.parentNode;
+    const tableWrap = tbody.closest('table') ? tbody.closest('table').parentNode : null;
     if (!tableWrap) return;
 
     let bar = document.getElementById('io-quiver-bar');
@@ -13855,7 +13910,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const nuevo = Math.max(0, antes + delta);
       cur.municion[tipo] = nuevo;
       if (delta < 0 && antes <= 0) {
-        toast('⚠️ ¡Sin munición de ' + tipo + '!');
+        toast('⚠️ ¡Sin munición de ' + tipo + '!', true);
       }
       inyectarControlesMunicionEnAtaques();
       renderInventarioUI();
@@ -13897,7 +13952,6 @@ document.addEventListener('DOMContentLoaded', () => {
       observadorAtaques.observe(tbody, { childList: true });
     }
 
-    
     ['inp-viales-termis', 'inp-cargas-seel', 'inp-oro', 'sel-armadura', 'sel-escudo', 'sel-especie', 'sel-linaje']
       .forEach(id => {
         const el = document.getElementById(id);
@@ -13910,7 +13964,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el) el.addEventListener('click', () => setTimeout(() => window.InventoryOps.refrescar(), 450));
       });
 
-    
     setInterval(function () {
       const cur = getPJ();
       const selCat = document.getElementById('sel-io-catalogo');
@@ -13919,9 +13972,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ultimoIdPJ = cur.id;
         window.InventoryOps.refrescar();
       }
-    }, 1200);
+    }, 1000);
 
-    setTimeout(() => window.InventoryOps.refrescar(), 900);
+    setTimeout(() => window.InventoryOps.refrescar(), 800);
   }
 
   if (document.readyState === 'loading') {
