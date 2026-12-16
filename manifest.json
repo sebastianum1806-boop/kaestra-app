@@ -1,0 +1,24 @@
+{
+  "name": "Kaestra · Ficha D&D 2024 & Consola PARTY",
+  "short_name": "Kaestra PARTY",
+  "description": "Ficha automatizada, Mercado de los 25 Estados, 143 Héroes y Consola DM en vivo para Kaestra.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f16",
+  "theme_color": "#0e131a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
