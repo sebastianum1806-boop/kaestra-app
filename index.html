@@ -2299,6 +2299,132 @@
   @media print {
     .io-ammo-btn, .io-add-bar { display: none !important; }
   }
+   
+  .cc-panel {
+    margin: 10px 0 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(212, 175, 94, 0.1), rgba(99, 197, 255, 0.06));
+    border: 1px solid var(--accent-brass);
+  }
+  .cc-group {
+    margin-bottom: 10px;
+  }
+  .cc-group:last-child {
+    margin-bottom: 0;
+  }
+  .cc-group-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent-brass);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .cc-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+  }
+  .cc-opt-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .cc-opt-btn:hover {
+    border-color: var(--accent-seel);
+  }
+  .cc-opt-btn.active {
+    border-color: var(--accent-termis);
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.14), var(--bg-card));
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35);
+  }
+  .cc-opt-name {
+    display: block;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+  }
+  .cc-opt-btn.active .cc-opt-name {
+    color: var(--accent-termis);
+  }
+  .cc-opt-desc {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+  .cc-skill-tag {
+    margin-left: 5px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent-termis);
+    background: rgba(52, 211, 153, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: 4px;
+    padding: 1px 4px;
+  }
+  .cc-todo-bar {
+    margin: 10px 0 12px;
+    padding: 9px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(245, 158, 11, 0.11);
+    border: 1px solid #f59e0b;
+    font-size: 0.79rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .cc-todo-bar.ok {
+    background: rgba(52, 211, 153, 0.08);
+    border-color: var(--accent-termis);
+  }
+  .cc-todo-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .cc-wp-badge {
+    display: inline-block;
+    margin-top: 4px;
+    margin-right: 4px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.69rem;
+    font-weight: 700;
+  }
+  .cc-wp-ok {
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--accent-termis);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+  }
+  .cc-wp-no {
+    background: rgba(248, 113, 113, 0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.5);
+  }
+  .cc-mast-btn {
+    padding: 1px 6px !important;
+    font-size: 0.69rem !important;
+    margin-top: 4px;
+    border-radius: 4px;
+  }
+  .cc-mast-btn.active {
+    background: rgba(212, 175, 94, 0.22);
+    border-color: var(--accent-brass);
+    color: var(--accent-brass);
+  }
 </style>  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0e131a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13981,6 +14107,1081 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('DOMContentLoaded', iniciarInventoryOps);
   } else {
     iniciarInventoryOps();
+  }
+})();
+</script>  <script>
+
+
+(function () {
+  'use strict';
+
+  let observadorAtaquesCC = null;
+  let procesandoAtaquesCC = false;
+
+  function crearEleccionesPorDefecto() {
+    return {
+      
+      ordenDivina: '',        
+      golpesBenditos: '',     
+      
+      ordenPrimigenia: '',    
+      furiaElemental: '',     
+      terrenoTierra: '',      
+      formaEstelar: '',       
+      
+      furiaSalvaje: '',       
+      aspectoSalvaje: '',     
+      poderSalvaje: '',       
+      danoFanatico: '',       
+      
+      estiloExplorador: '',   
+      presaCazador: '',       
+      defensaCazador: '',     
+      bestiaCompanero: '',    
+      
+      estiloPaladin: '',      
+      
+      elementoDraconico: '',  
+      
+      periciaAcademico: '',   
+      
+      pactoFilo: false,       
+      resistenciaInfernal: '',
+      
+      modeloArmero: '',       
+      canonArtillero: '',     
+      
+      maestriasArmas: []
+    };
+  }
+
+  function asegurarElecciones() {
+    if (typeof pj === 'undefined' || !pj) return crearEleccionesPorDefecto();
+    if (!pj.eleccionesClase || typeof pj.eleccionesClase !== 'object') {
+      pj.eleccionesClase = crearEleccionesPorDefecto();
+    } else {
+      pj.eleccionesClase = Object.assign(crearEleccionesPorDefecto(), pj.eleccionesClase);
+      if (!Array.isArray(pj.eleccionesClase.maestriasArmas)) {
+        pj.eleccionesClase.maestriasArmas = [];
+      }
+    }
+    return pj.eleccionesClase;
+  }
+
+  function normTxt(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function obtenerInfoClases() {
+    const res = [];
+    const leer = (selCId, inpNId, selSId, pjC, pjN, pjS) => {
+      const selC = document.getElementById(selCId);
+      const inpN = document.getElementById(inpNId);
+      const selS = document.getElementById(selSId);
+      const textoClase = [
+        pjC || '',
+        selC ? selC.value : '',
+        selC && selC.selectedIndex >= 0 ? selC.options[selC.selectedIndex].text : ''
+      ].join(' ');
+      const textoSub = [
+        pjS || '',
+        selS ? selS.value : '',
+        selS && selS.selectedIndex >= 0 ? selS.options[selS.selectedIndex].text : ''
+      ].join(' ');
+      const niv = Math.max(0, Number((inpN && inpN.value) || pjN || 0));
+      if (niv > 0 && textoClase.trim()) {
+        res.push({
+          claseNorm: normTxt(textoClase),
+          subNorm: normTxt(textoSub),
+          subVal: (selS && selS.value) || pjS || '',
+          nivel: niv
+        });
+      }
+    };
+
+    const cur = (typeof pj !== 'undefined' && pj) ? pj : {};
+    leer('sel-clase1', 'inp-nivel1', 'sel-subclase1', cur.clase1 || cur.clase1Id, cur.nivel1, cur.subclase1 || cur.subclase1Id);
+
+    const chkM = document.getElementById('chk-multiclase');
+    if ((chkM && chkM.checked) || cur.multiclase) {
+      leer('sel-clase2', 'inp-nivel2', 'sel-subclase2', cur.clase2 || cur.clase2Id, cur.nivel2, cur.subclase2 || cur.subclase2Id);
+    }
+    return res;
+  }
+
+  function nivelDe(clases, regexClase, regexSub) {
+    let total = 0;
+    clases.forEach(c => {
+      if (regexClase.test(c.claseNorm)) {
+        if (!regexSub || regexSub.test(c.subNorm)) total += c.nivel;
+      }
+    });
+    return total;
+  }
+
+  function obtenerModAtributo(sigla, calc) {
+    if (calc) {
+      if (calc.mods && typeof calc.mods[sigla] === 'number') return calc.mods[sigla];
+      if (calc.modificadores && typeof calc.modificadores[sigla] === 'number') return calc.modificadores[sigla];
+      if (calc.stats && typeof calc.stats[sigla] === 'number') return Math.floor((calc.stats[sigla] - 10) / 2);
+      if (calc.totales && typeof calc.totales[sigla] === 'number') return Math.floor((calc.totales[sigla] - 10) / 2);
+    }
+    const cards = document.querySelectorAll('#stats-container .stat-card, #stats-container > div');
+    for (let i = 0; i < cards.length; i++) {
+      const t = normTxt(cards[i].textContent).toUpperCase();
+      if (t.indexOf(sigla) !== -1) {
+        const modEl = cards[i].querySelector('.stat-mod, .mod');
+        if (modEl) {
+          const m = modEl.textContent.match(/([+-]?\d+)/);
+          if (m) return Number(m[1]);
+        }
+        const totEl = cards[i].querySelector('.stat-total, .stat-score, strong');
+        if (totEl) {
+          const v = parseInt(totEl.textContent, 10);
+          if (v >= 3 && v <= 30) return Math.floor((v - 10) / 2);
+        }
+      }
+    }
+    return 0;
+  }
+
+  function obtenerBC(calc) {
+    if (calc && typeof calc.bc === 'number') return calc.bc;
+    const nivTot = Number((document.getElementById('inp-nivel') || {}).value) || 1;
+    return Math.ceil(nivTot / 4) + 1;
+  }
+
+  function tieneDote(regex) {
+    const cur = (typeof pj !== 'undefined' && pj) ? pj : {};
+    const lista = Array.isArray(cur.dotes) ? cur.dotes : [];
+    const blobDotes = lista.map(d => typeof d === 'string' ? d : JSON.stringify(d)).join(' ');
+    const boxDotes = document.getElementById('box-dotes-lista');
+    const txt = normTxt(blobDotes + ' ' + (boxDotes ? boxDotes.textContent : ''));
+    return regex.test(txt);
+  }
+
+  
+
+  function construirBloquesEleccion(clases, calc) {
+    const modSab = obtenerModAtributo('SAB', calc);
+    const bonoSab = Math.max(1, modSab);
+    const modCar = obtenerModAtributo('CAR', calc);
+    const bloques = [];
+
+    
+    const nCle = nivelDe(clases, /clerigo/);
+    if (nCle >= 1) {
+      bloques.push({
+        clave: 'ordenDivina', titulo: 'Clérigo Nv. 1 · Orden Divina',
+        opciones: [
+          { valor: 'Protector', icono: '🛡️', desc: 'Competencia con armas marciales y armaduras pesadas.' },
+          { valor: 'Taumaturgo', icono: '✨', desc: '+1 truco de Clérigo y +' + bonoSab + ' (SAB) a Conocimiento Arcano y Religión.' }
+        ]
+      });
+    }
+    if (nCle >= 7) {
+      const dado = nCle >= 14 ? '2d8' : '1d8';
+      bloques.push({
+        clave: 'golpesBenditos', titulo: 'Clérigo Nv. 7 · Golpes Benditos' + (nCle >= 14 ? ' (Mejorados Nv.14)' : ''),
+        opciones: [
+          { valor: 'Golpe Divino', icono: '⚔️', desc: '1/turno al impactar con arma: +' + dado + ' radiante o necrótico.' },
+          { valor: 'Lanzamiento Potente', icono: '☀️', desc: '+' + modSab + ' (SAB) daño a trucos' + (nCle >= 14 ? ' y +' + Math.max(2, modSab * 2) + ' PG temp.' : '.') }
+        ]
+      });
+    }
+
+    
+    const nDru = nivelDe(clases, /druida/);
+    if (nDru >= 1) {
+      bloques.push({
+        clave: 'ordenPrimigenia', titulo: 'Druida Nv. 1 · Orden Primigenia',
+        opciones: [
+          { valor: 'Guardián', icono: '🌿', desc: 'Competencia con armas marciales y armaduras medias.' },
+          { valor: 'Mago', icono: '🔮', desc: '+1 truco de Druida y +' + bonoSab + ' (SAB) a Conocimiento Arcano y Naturaleza.' }
+        ]
+      });
+    }
+    const nDruTierra = nivelDe(clases, /druida/, /tierra/);
+    if (nDruTierra >= 3) {
+      bloques.push({
+        clave: 'terrenoTierra', titulo: 'Círculo de la Tierra · Terreno Activo (Tras Descanso Largo)',
+        opciones: [
+          { valor: 'Árido', icono: '🏜️', desc: 'Desdibujar, Manos Ardientes, Bola de Fuego · Nv.10 Res. Fuego.' },
+          { valor: 'Polar', icono: '❄️', desc: 'Nube de Niebla, Inmovilizar Persona, Tormenta Aguanieve · Nv.10 Res. Frío.' },
+          { valor: 'Templado', icono: '⛈️', desc: 'Dormir, Paso Brumoso, Relámpago · Nv.10 Res. Relámpago.' },
+          { valor: 'Tropical', icono: '🌴', desc: 'Telaraña, Rayo Nauseabundo, Nube Apestosa · Nv.10 Res. Veneno.' }
+        ]
+      });
+    }
+    const nDruEstrellas = nivelDe(clases, /druida/, /estrella/);
+    if (nDruEstrellas >= 3) {
+      bloques.push({
+        clave: 'formaEstelar', titulo: 'Círculo de las Estrellas · Forma Estelar Activa',
+        opciones: [
+          { valor: 'Arquero', icono: '🏹', desc: 'AA: ataque de conjuro a 18 m, 1d8+' + modSab + ' radiante (2d8 en Nv.10).' },
+          { valor: 'Cáliz', icono: '🏆', desc: 'Al curar con espacio, curas +1d8+' + modSab + ' extra a ti o a otro a 9 m.' },
+          { valor: 'Dragón', icono: '🐉', desc: 'Mínimo 10 en tiradas de INT/SAB y salvaciones de CON para Concentración.' }
+        ]
+      });
+    }
+    if (nDru >= 7) {
+      const dado = nDru >= 15 ? '2d8' : '1d8';
+      bloques.push({
+        clave: 'furiaElemental', titulo: 'Druida Nv. 7 · Furia Elemental' + (nDru >= 15 ? ' (Mejorada Nv.15)' : ''),
+        opciones: [
+          { valor: 'Golpe Primordial', icono: '⚡', desc: '1/turno con arma o Forma Salvaje: +' + dado + ' frío, fuego, relámpago o trueno.' },
+          { valor: 'Lanzamiento Potente', icono: '🔥', desc: '+' + modSab + ' (SAB) daño a trucos' + (nDru >= 15 ? ' y +90 m alcance a trucos de 3+ m.' : '.') }
+        ]
+      });
+    }
+
+    
+    const nBarCorazon = nivelDe(clases, /barbaro/, /corazon|salvaje|totem/);
+    if (nBarCorazon >= 3) {
+      bloques.push({
+        clave: 'furiaSalvaje', titulo: 'Senda del Corazón Salvaje Nv. 3 · Furia de lo Salvaje',
+        opciones: [
+          { valor: 'Oso', icono: '🐻', desc: 'En Furia: resistencia a todo daño salvo fuerza, necrótico, psíquico y radiante.' },
+          { valor: 'Águila', icono: '🦅', desc: 'En Furia: Correr y Destrabarse juntos como Acción Adicional.' },
+          { valor: 'Lobo', icono: '🐺', desc: 'En Furia: tus aliados tienen ventaja en ataques cuerpo a cuerpo contra enemigos a 1,5 m de ti.' }
+        ]
+      });
+    }
+    if (nBarCorazon >= 6) {
+      bloques.push({
+        clave: 'aspectoSalvaje', titulo: 'Senda del Corazón Salvaje Nv. 6 · Aspecto (Tras Descanso Largo)',
+        opciones: [
+          { valor: 'Búho', icono: '🦉', desc: 'Visión en la Oscuridad 18 m (o +18 m si ya tenías).' },
+          { valor: 'Pantera', icono: '🐆', desc: 'Velocidad de trepa igual a tu velocidad terrestre.' },
+          { valor: 'Salmón', icono: '🐟', desc: 'Velocidad de nado igual a tu velocidad terrestre.' }
+        ]
+      });
+    }
+    if (nBarCorazon >= 14) {
+      bloques.push({
+        clave: 'poderSalvaje', titulo: 'Senda del Corazón Salvaje Nv. 14 · Poder de lo Salvaje',
+        opciones: [
+          { valor: 'Carnero', icono: '🐏', desc: 'En Furia: derribas automáticamente a criaturas Grandes o menores al golpear CC.' },
+          { valor: 'Halcón', icono: '🦅', desc: 'En Furia: velocidad de vuelo igual a tu velocidad terrestre.' },
+          { valor: 'León', icono: '🦁', desc: 'En Furia: enemigos a 1,5 m tienen desventaja atacando a otros que no seas tú.' }
+        ]
+      });
+    }
+    const nBarFanatico = nivelDe(clases, /barbaro/, /fanatico|zelote/);
+    if (nBarFanatico >= 3) {
+      const extraFan = Math.floor(nBarFanatico / 2);
+      bloques.push({
+        clave: 'danoFanatico', titulo: 'Senda del Fanático Nv. 3 · Furia Divina (+1d6+' + extraFan + ')',
+        opciones: [
+          { valor: 'Radiante', icono: '☀️', desc: 'Primer golpe de cada turno en Furia inflige +1d6+' + extraFan + ' radiante.' },
+          { valor: 'Necrótico', icono: '💀', desc: 'Primer golpe de cada turno en Furia inflige +1d6+' + extraFan + ' necrótico.' }
+        ]
+      });
+    }
+
+    
+    const nExp = nivelDe(clases, /explorador/);
+    if (nExp >= 2) {
+      bloques.push({
+        clave: 'estiloExplorador', titulo: 'Explorador Nv. 2 · Estilo de Combate o Guerrero Druídico',
+        opciones: [
+          { valor: 'Dote Estilo', icono: '🏹', desc: 'Eliges 1 Dote de Estilo de Combate en el recuadro de Dotes (Pestaña 4).' },
+          { valor: 'Guerrero Druídico', icono: '🌿', desc: 'Aprendes +2 trucos de la lista de Druida (aptitud SAB).' }
+        ]
+      });
+    }
+    const nExpCaz = nivelDe(clases, /explorador/, /cazador/);
+    if (nExpCaz >= 3) {
+      bloques.push({
+        clave: 'presaCazador', titulo: 'Cazador Nv. 3 · El Cazador y la Presa (Cambiable en Descanso)',
+        opciones: [
+          { valor: 'Azote de Colosos', icono: '🗡️', desc: '1/turno: +1d8 de daño extra con arma si el objetivo está herido.' },
+          { valor: 'Destructor de Hordas', icono: '⚔️', desc: '1/turno: ataque extra gratis contra otro enemigo a 1,5 m del primero.' }
+        ]
+      });
+    }
+    if (nExpCaz >= 7) {
+      bloques.push({
+        clave: 'defensaCazador', titulo: 'Cazador Nv. 7 · Tácticas Defensivas (Cambiable en Descanso)',
+        opciones: [
+          { valor: 'Defensa Multiataque', icono: '🛡️', desc: 'Si una criatura te golpea, tiene desventaja en sus demás ataques contra ti ese turno.' },
+          { valor: 'Escapar de la Horda', icono: '💨', desc: 'Los ataques de oportunidad contra ti tienen desventaja.' }
+        ]
+      });
+    }
+    const nExpBes = nivelDe(clases, /explorador/, /bestia/);
+    if (nExpBes >= 3) {
+      const caB = 13 + modSab;
+      bloques.push({
+        clave: 'bestiaCompanero', titulo: 'Señor de las Bestias Nv. 3 · Compañero Primigenio',
+        opciones: [
+          { valor: 'Tierra Firme', icono: '🐺', desc: 'CA ' + caB + ' · PG ' + (5 + 5 * nExpBes) + ' · Vel 12 m / Trepar 12 m · Carga +1d6 y Derriba.' },
+          { valor: 'Mares', icono: '🦈', desc: 'CA ' + caB + ' · PG ' + (5 + 5 * nExpBes) + ' · Nado 18 m · Anfibia · Golpe Agarra.' },
+          { valor: 'Cielo', icono: '🦅', desc: 'CA ' + caB + ' · PG ' + (4 + 4 * nExpBes) + ' · Vuelo 18 m · Pasar Volando (sin AdO).' }
+        ]
+      });
+    }
+
+    
+    const nPal = nivelDe(clases, /paladin/);
+    if (nPal >= 2) {
+      bloques.push({
+        clave: 'estiloPaladin', titulo: 'Paladín Nv. 2 · Estilo de Combate o Guerrero Bendito',
+        opciones: [
+          { valor: 'Dote Estilo', icono: '🛡️', desc: 'Eliges 1 Dote de Estilo de Combate en el recuadro de Dotes (Pestaña 4).' },
+          { valor: 'Guerrero Bendito', icono: '✨', desc: 'Aprendes +2 trucos de la lista de Clérigo (aptitud CAR).' }
+        ]
+      });
+    }
+
+    
+    const nHecDra = nivelDe(clases, /hechicero/, /draconic/);
+    if (nHecDra >= 6) {
+      bloques.push({
+        clave: 'elementoDraconico', titulo: 'Hechicería Dracónica Nv. 6 · Afinidad Elemental (+' + modCar + ' CAR daño y Resistencia)',
+        opciones: [
+          { valor: 'Ácido', icono: '🧪', desc: 'Resistencia a Ácido y +' + modCar + ' CAR al daño de conjuros de Ácido.' },
+          { valor: 'Frío', icono: '❄️', desc: 'Resistencia a Frío y +' + modCar + ' CAR al daño de conjuros de Frío.' },
+          { valor: 'Fuego', icono: '🔥', desc: 'Resistencia a Fuego y +' + modCar + ' CAR al daño de conjuros de Fuego.' },
+          { valor: 'Relámpago', icono: '⚡', desc: 'Resistencia a Relámpago y +' + modCar + ' CAR al daño de conjuros de Relámpago.' },
+          { valor: 'Veneno', icono: '☠️', desc: 'Resistencia a Veneno y +' + modCar + ' CAR al daño de conjuros de Veneno.' }
+        ]
+      });
+    }
+
+    
+    const nMag = nivelDe(clases, /mago/);
+    if (nMag >= 2) {
+      bloques.push({
+        clave: 'periciaAcademico', titulo: 'Mago Nv. 2 · Académico (Pericia en 1 habilidad en la que seas competente)',
+        opciones: [
+          { valor: 'Conocimiento Arcano', icono: '📘', desc: 'Pericia (doble BC) en Conocimiento Arcano.' },
+          { valor: 'Historia', icono: '🏛️', desc: 'Pericia (doble BC) en Historia.' },
+          { valor: 'Investigación', icono: '🔍', desc: 'Pericia (doble BC) en Investigación.' },
+          { valor: 'Medicina', icono: '⚕️', desc: 'Pericia (doble BC) en Medicina.' },
+          { valor: 'Naturaleza', icono: '🌿', desc: 'Pericia (doble BC) en Naturaleza.' },
+          { valor: 'Religión', icono: '🌙', desc: 'Pericia (doble BC) en Religión.' }
+        ]
+      });
+    }
+
+    
+    const nBru = nivelDe(clases, /brujo/);
+    if (nBru >= 1) {
+      bloques.push({
+        clave: 'pactoFilo', titulo: 'Brujo · Invocación Pacto del Filo (Competencia de Arma)',
+        opciones: [
+          { valor: 'No', icono: '📖', desc: 'Sin Pacto del Filo (competencia estándar en armas sencillas).' },
+          { valor: 'Sí', icono: '🗡️', desc: 'Pacto del Filo activo: eres competente con tu arma cuerpo a cuerpo de pacto y puedes usar CAR.' }
+        ]
+      });
+    }
+    const nBruInf = nivelDe(clases, /brujo/, /infernal/);
+    if (nBruInf >= 10) {
+      bloques.push({
+        clave: 'resistenciaInfernal', titulo: 'Patrón Infernal Nv. 10 · Resistencia Infernal (Tras Descanso)',
+        opciones: [
+          { valor: 'Fuego', icono: '🔥', desc: 'Resistencia a daño de Fuego.' },
+          { valor: 'Frío', icono: '❄️', desc: 'Resistencia a daño de Frío.' },
+          { valor: 'Relámpago', icono: '⚡', desc: 'Resistencia a daño de Relámpago.' },
+          { valor: 'Necrótico', icono: '💀', desc: 'Resistencia a daño Necrótico.' },
+          { valor: 'Veneno', icono: '☠️', desc: 'Resistencia a daño de Veneno.' }
+        ]
+      });
+    }
+
+    
+    const nArtArm = nivelDe(clases, /artifice/, /armero/);
+    if (nArtArm >= 3) {
+      bloques.push({
+        clave: 'modeloArmero', titulo: 'Artífice Armero Nv. 3 · Modelo de Armadura Arcana (+Armaduras Pesadas)',
+        opciones: [
+          { valor: 'Guardián', icono: '🛡️', desc: 'Guanteletes de Trueno (1d8 trueno con INT, desventaja a otros) + Campo Defensivo (PG temp = Nv).' },
+          { valor: 'Infiltrador', icono: '⚡', desc: 'Lanzarrayos (1d6 relámpago a 27/90 m con INT) + +5 pies vel. + ventaja en Sigilo.' }
+        ]
+      });
+    }
+    const nArtArt = nivelDe(clases, /artifice/, /artillero/);
+    if (nArtArt >= 3) {
+      bloques.push({
+        clave: 'canonArtillero', titulo: 'Artífice Artillero Nv. 3 · Modelo de Cañón Etérico',
+        opciones: [
+          { valor: 'Lanzallamas', icono: '🔥', desc: 'Cono 4,5 m: salvación DES o 2d8 fuego (3d8 en Nv.9).' },
+          { valor: 'Balista de Fuerza', icono: '💥', desc: 'Ataque de conjuro a 36 m: 2d8 fuerza y empuja 1,5 m (3d8 en Nv.9).' },
+          { valor: 'Protector', icono: '🛡️', desc: '1d8 + INT PG temporales a ti y aliados a 3 m como Acción Adicional.' }
+        ]
+      });
+    }
+
+    return bloques;
+  }
+
+  
+
+  function calcularPendientesNivel(clases, ec) {
+    const pendientes = [];
+    const cur = (typeof pj !== 'undefined' && pj) ? pj : {};
+
+    
+    clases.forEach((c, idx) => {
+      if (c.nivel >= 3 && !c.subVal) {
+        pendientes.push({
+          texto: 'Subclase ' + (idx + 1) + ' pendiente (alcanzaste Nivel ' + c.nivel + ').',
+          tab: 'tab-origen', btn: 'Elegir en Pestaña 1'
+        });
+      }
+    });
+
+    
+    let hitosASI = 0;
+    clases.forEach(c => {
+      const hitos = /guerrero/.test(c.claseNorm)
+        ? [4, 6, 8, 12, 14, 16, 19]
+        : (/picaro/.test(c.claseNorm) ? [4, 8, 10, 12, 16, 19] : [4, 8, 12, 16, 19]);
+      hitos.forEach(h => { if (c.nivel >= h) hitosASI++; });
+    });
+
+    
+    const dotesLista = Array.isArray(cur.dotes) ? cur.dotes : [];
+    const dbDotes = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Dotes)) ? DB.Dotes : [];
+    let cantEstilos = 0;
+    let cantGenEpicas = 0;
+    let cantOrigen = 0;
+
+    dotesLista.forEach(d => {
+      const id = typeof d === 'string' ? d : (d.id || d.ID || '');
+      const ref = dbDotes.find(x => x.ID === id || x.Nombre === id);
+      const cat = normTxt(ref ? ref.Categoria : '');
+      if (cat.indexOf('estilo') !== -1 || /^DOT_EST_/.test(id)) cantEstilos++;
+      else if (cat.indexOf('origen') !== -1 || /^DOT_ORI_/.test(id)) cantOrigen++;
+      else cantGenEpicas++;
+    });
+
+    if (hitosASI > cantGenEpicas) {
+      pendientes.push({
+        texto: 'Te falta elegir ' + (hitosASI - cantGenEpicas) + ' Mejora(s) de Característica / Dote (llevas ' + cantGenEpicas + '/' + hitosASI + ').',
+        tab: 'tab-rasgos', btn: 'Elegir Dote / +2 Carac.'
+      });
+    }
+
+    
+    const selEsp = document.getElementById('sel-especie');
+    const esHumano = selEsp && /humano/i.test(selEsp.options[selEsp.selectedIndex]?.text || '');
+    if (esHumano && cantOrigen < 2) {
+      pendientes.push({
+        texto: 'Rasgo Versátil (Humano): puedes añadir tu 2.ª Dote de Origen (llevas ' + cantOrigen + '/2).',
+        tab: 'tab-rasgos', btn: 'Añadir Dote Origen'
+      });
+    }
+
+    
+    let estilosEsperados = 0;
+    if (nivelDe(clases, /guerrero/) >= 1) estilosEsperados += 1;
+    if (nivelDe(clases, /guerrero/, /campeon/) >= 7) estilosEsperados += 1;
+    if (nivelDe(clases, /explorador/) >= 2 && ec.estiloExplorador === 'Dote Estilo') estilosEsperados += 1;
+    if (nivelDe(clases, /paladin/) >= 2 && ec.estiloPaladin === 'Dote Estilo') estilosEsperados += 1;
+
+    if (estilosEsperados > cantEstilos) {
+      pendientes.push({
+        texto: 'Te falta añadir ' + (estilosEsperados - cantEstilos) + ' Dote de Estilo de Combate (llevas ' + cantEstilos + '/' + estilosEsperados + ').',
+        tab: 'tab-rasgos', btn: 'Añadir Estilo'
+      });
+    }
+
+    
+    let periciasEsperadas = 0;
+    const nPic = nivelDe(clases, /picaro/);
+    if (nPic >= 1) periciasEsperadas += (nPic >= 6 ? 4 : 2);
+    const nBrd = nivelDe(clases, /bardo/);
+    if (nBrd >= 2) periciasEsperadas += (nBrd >= 9 ? 4 : 2);
+    const nExp = nivelDe(clases, /explorador/);
+    if (nExp >= 1) periciasEsperadas += (nExp >= 9 ? 3 : 1);
+    if (nivelDe(clases, /mago/) >= 2) periciasEsperadas += 1;
+
+    
+    let periciasMarcadas = 0;
+    const habObj = cur.habilidades || cur.skills || {};
+    Object.keys(habObj).forEach(k => { if (Number(habObj[k]) >= 2) periciasMarcadas++; });
+    if (periciasMarcadas === 0) {
+      const stars = document.querySelectorAll('#skills-container');
+      if (stars[0]) periciasMarcadas = (stars[0].textContent.match(/★/g) || []).length;
+    }
+
+    if (periciasEsperadas > periciasMarcadas) {
+      pendientes.push({
+        texto: 'Pericias (★): tu clase otorga ' + periciasEsperadas + ' Pericia(s) (tienes ' + periciasMarcadas + ' marcada(s); haz clic hasta ver ★ en Habilidades).',
+        tab: 'tab-origen', btn: 'Marcar en Habilidades'
+      });
+    }
+
+    
+    const maxMaestrias = calcularMaxMaestrias(clases);
+    const maestriasActivas = (ec.maestriasArmas || []).length;
+    if (maxMaestrias > 0 && maestriasActivas < maxMaestrias) {
+      pendientes.push({
+        texto: 'Maestrías con Armas 2024: puedes marcar hasta ' + maxMaestrias + ' arma(s) con el botón 🎯 en la tabla de Ataques (' + maestriasActivas + '/' + maxMaestrias + ').',
+        tab: 'tab-combate', btn: 'Ir a Ataques'
+      });
+    }
+
+    return pendientes;
+  }
+
+  function calcularMaxMaestrias(clases) {
+    let m = 0;
+    const nGue = nivelDe(clases, /guerrero/);
+    if (nGue >= 1) m = Math.max(m, nGue >= 16 ? 6 : (nGue >= 10 ? 5 : (nGue >= 4 ? 4 : 3)));
+    const nBar = nivelDe(clases, /barbaro/);
+    if (nBar >= 1) m = Math.max(m, nBar >= 10 ? 4 : (nBar >= 4 ? 3 : 2));
+    if (nivelDe(clases, /paladin/) >= 1) m = Math.max(m, 2);
+    if (nivelDe(clases, /explorador/) >= 1) m = Math.max(m, 2);
+    if (nivelDe(clases, /picaro/) >= 1) m = Math.max(m, 2);
+    if (tieneDote(/maestro de armas|DOT_GEN_MARM/)) m += 1;
+    return m;
+  }
+
+  
+
+  function calcularPerfilCompetencias(clases, ec) {
+    const prof = {
+      sencillas: true, 
+      marciales: false,
+      marcialesLigeraSutil: false, 
+      marcialesCCLigera: false,    
+      armasFuego: false,           
+      pactoFilo: ec.pactoFilo === 'Sí' || ec.pactoFilo === true,
+      armaduras: new Set(),
+      etiquetasArmas: ['Armas sencillas']
+    };
+
+    clases.forEach(c => {
+      if (/barbaro/.test(c.claseNorm)) {
+        prof.marciales = true;
+        prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); prof.armaduras.add('Escudos');
+      }
+      if (/guerrero|paladin/.test(c.claseNorm)) {
+        prof.marciales = true;
+        prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); prof.armaduras.add('Pesadas'); prof.armaduras.add('Escudos');
+      }
+      if (/explorador/.test(c.claseNorm)) {
+        prof.marciales = true;
+        prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); prof.armaduras.add('Escudos');
+      }
+      if (/picaro/.test(c.claseNorm)) {
+        prof.marcialesLigeraSutil = true;
+        prof.armaduras.add('Ligeras');
+      }
+      if (/monje/.test(c.claseNorm)) {
+        prof.marcialesCCLigera = true;
+      }
+      if (/bardo/.test(c.claseNorm)) {
+        prof.armaduras.add('Ligeras');
+        if (c.nivel >= 3 && /valor/.test(c.subNorm)) {
+          prof.marciales = true;
+          prof.armaduras.add('Medias'); prof.armaduras.add('Escudos');
+        }
+      }
+      if (/brujo/.test(c.claseNorm)) {
+        prof.armaduras.add('Ligeras');
+      }
+      if (/clerigo/.test(c.claseNorm)) {
+        prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); prof.armaduras.add('Escudos');
+        if (ec.ordenDivina === 'Protector') {
+          prof.marciales = true;
+          prof.armaduras.add('Pesadas');
+        }
+      }
+      if (/druida/.test(c.claseNorm)) {
+        prof.armaduras.add('Ligeras'); prof.armaduras.add('Escudos');
+        if (ec.ordenPrimigenia === 'Guardián') {
+          prof.marciales = true;
+          prof.armaduras.add('Medias');
+        }
+      }
+      if (/artifice/.test(c.claseNorm)) {
+        prof.armasFuego = true;
+        prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); prof.armaduras.add('Escudos');
+        if (c.nivel >= 3 && /herrero/.test(c.subNorm)) prof.marciales = true;
+        if (c.nivel >= 3 && /armero/.test(c.subNorm)) prof.armaduras.add('Pesadas');
+      }
+    });
+
+    
+    if (tieneDote(/iniciado marcial|DOT_GEN_IMAR/)) prof.marciales = true;
+    if (tieneDote(/maestro de armaduras ligeras|DOT_GEN_ALIG/)) { prof.armaduras.add('Ligeras'); prof.armaduras.add('Escudos'); }
+    if (tieneDote(/maestro de armaduras medias|DOT_GEN_AMED/)) prof.armaduras.add('Medias');
+    if (tieneDote(/maestro de armaduras pesadas|DOT_GEN_APES/)) prof.armaduras.add('Pesadas');
+
+    if (prof.marciales) prof.etiquetasArmas.push('Armas marciales');
+    else {
+      if (prof.marcialesLigeraSutil) prof.etiquetasArmas.push('Marciales Ligeras o Sutiles');
+      else if (prof.marcialesCCLigera) prof.etiquetasArmas.push('Marciales CC Ligeras');
+      if (prof.armasFuego) prof.etiquetasArmas.push('Armas de fuego / Seel');
+      if (prof.pactoFilo) prof.etiquetasArmas.push('Arma de Pacto (CC)');
+    }
+
+    return prof;
+  }
+
+  function buscarArmaEnDB(nombreArma) {
+    const dbEq = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Equipo)) ? DB.Equipo : [];
+    const n = normTxt(nombreArma);
+    return dbEq.find(a => {
+      const an = normTxt(a.Nombre);
+      return an && (n === an || n.indexOf(an) !== -1);
+    }) || null;
+  }
+
+  function esCompetenteEnArma(armaObj, textoFallback, prof) {
+    const t = normTxt((armaObj ? (armaObj.Nombre + ' ' + armaObj.Categoria + ' ' + armaObj.Propiedades) : '') + ' ' + (textoFallback || ''));
+    
+    if (/desarmad|sin armas|garra|pezuna|mordisco|asta|natural/.test(t)) return true;
+
+    const cat = normTxt(armaObj ? armaObj.Categoria : '');
+    const esMarcial = cat.indexOf('marcial') !== -1 ||
+      (!cat && /alabarda|cimitarra|espada corta|espada larga|espadon|estoque|guja|hacha a dos manos|hacha de guerra|lanza de caballeria|latigo|lucero|mangual|martillo de guerra|maza a dos manos|pica|pico de guerra|tridente|arco largo|ballesta de mano|ballesta pesada|cerbatana|mosquete|pistola|carabina|sable|poleas/.test(t));
+
+    if (!esMarcial) return prof.sencillas;
+    if (prof.marciales) return true;
+
+    const esDistancia = cat.indexOf('dist') !== -1 || /municion|arco|ballesta|cerbatana|mosquete|pistola|carabina/.test(t);
+    const esFuego = /mosquete|pistola|carabina|revolver|seel/.test(t);
+    const esLigera = /ligera/.test(t);
+    const esSutil = /sutil/.test(t);
+
+    if (esFuego && prof.armasFuego) return true;
+    if (prof.marcialesLigeraSutil && (esLigera || esSutil)) return true;
+    if (prof.marcialesCCLigera && !esDistancia && esLigera) return true;
+    if (prof.pactoFilo && !esDistancia) return true;
+
+    return false;
+  }
+
+  function actualizarSelectorArmas(prof) {
+    const sel = document.getElementById('sel-add-arma');
+    if (!sel) return;
+    const dbEq = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Equipo)) ? DB.Equipo : [];
+
+    for (let i = 0; i < sel.options.length; i++) {
+      const opt = sel.options[i];
+      if (!opt.value) continue;
+      if (!opt.getAttribute('data-orig-txt')) {
+        opt.setAttribute('data-orig-txt', opt.textContent);
+      }
+      const orig = opt.getAttribute('data-orig-txt');
+      const armaObj = dbEq.find(a => a.ID === opt.value) || buscarArmaEnDB(orig);
+      const comp = esCompetenteEnArma(armaObj, orig, prof);
+      opt.textContent = (comp ? '✓ ' : '⚠ [Sin comp.] ') + orig;
+    }
+  }
+
+  function auditarTablaAtaques(clases, ec, prof, calc) {
+    const tbody = document.getElementById('tbody-ataques');
+    if (!tbody || procesandoAtaquesCC) return;
+
+    procesandoAtaquesCC = true;
+    try {
+      const bc = obtenerBC(calc);
+      const maxMaestrias = calcularMaxMaestrias(clases);
+      const filas = tbody.querySelectorAll('tr');
+
+      filas.forEach(tr => {
+        const celdas = tr.querySelectorAll('td');
+        if (celdas.length < 5) return;
+
+        
+        celdas[0].querySelectorAll('.cc-wp-badge, .cc-mast-btn').forEach(el => el.remove());
+
+        
+        const clonC0 = celdas[0].cloneNode(true);
+        clonC0.querySelectorAll('.io-ammo-inline, .cc-wp-badge, .cc-mast-btn').forEach(el => el.remove());
+        const nombreArma = (clonC0.textContent || '').trim();
+        if (!nombreArma) return;
+
+        const armaObj = buscarArmaEnDB(nombreArma);
+        const textoProps = (celdas[4].textContent || '').trim();
+        const comp = esCompetenteEnArma(armaObj, nombreArma + ' ' + textoProps, prof);
+
+        
+        const bComp = document.createElement('span');
+        bComp.className = 'cc-wp-badge ' + (comp ? 'cc-wp-ok' : 'cc-wp-no');
+        bComp.textContent = comp ? '✓ Competente' : '⚠ Sin Competencia (-' + bc + ' impacto)';
+        bComp.title = comp
+          ? 'Tu clase, subclase o dotes otorgan competencia con esta arma (+' + bc + ' BC incluido).'
+          : 'No eres competente con esta arma: se ha restado tu Bonificador por Competencia (-' + bc + ') del ataque.';
+        celdas[0].appendChild(document.createElement('br'));
+        celdas[0].appendChild(bComp);
+
+        
+        const celHit = celdas[1];
+        if (!celHit.getAttribute('data-cc-orig-hit')) {
+          celHit.setAttribute('data-cc-orig-hit', (celHit.textContent || '').trim());
+        }
+        const origHit = celHit.getAttribute('data-cc-orig-hit');
+        const mHit = origHit.match(/([+-]?\d+)/);
+        if (mHit) {
+          const baseNum = parseInt(mHit[1], 10);
+          if (!comp) {
+            const corregido = baseNum - bc;
+            celHit.innerHTML = '<span style="color:#fca5a5;font-weight:800;" title="Sin competencia: ' + origHit + ' - ' + bc + ' BC">' +
+              (corregido >= 0 ? '+' : '') + corregido + '</span>';
+          } else {
+            celHit.textContent = origHit;
+          }
+        }
+
+        
+        if (maxMaestrias > 0 && comp && !/desarmad|sin armas/.test(normTxt(nombreArma))) {
+          const claveArma = normTxt(nombreArma);
+          const activa = ec.maestriasArmas.indexOf(claveArma) !== -1;
+          const btnM = document.createElement('button');
+          btnM.type = 'button';
+          btnM.className = 'btn-sm cc-mast-btn ' + (activa ? 'active' : '');
+          btnM.textContent = activa ? '🎯 Maestría Activa' : '🎯 Activar Maestría';
+          btnM.title = 'Maestrías activas: ' + ec.maestriasArmas.length + ' / ' + maxMaestrias;
+          btnM.addEventListener('click', function () {
+            window.ClassChoices.toggleMaestria(claveArma, maxMaestrias);
+          });
+          celdas[0].appendChild(btnM);
+        }
+      });
+    } finally {
+      procesandoAtaquesCC = false;
+    }
+  }
+
+  
+
+  function ajustarHabilidadDOM(regexNombre, bono, etiqueta, origenTxt) {
+    const cont = document.getElementById('skills-container');
+    if (!cont || bono <= 0) return;
+
+    const filas = cont.children;
+    for (let i = 0; i < filas.length; i++) {
+      const fila = filas[i];
+      const txt = normTxt(fila.textContent);
+      if (!regexNombre.test(txt)) continue;
+      if (fila.getAttribute('data-cc-applied') === origenTxt) continue;
+
+      const nodos = fila.querySelectorAll('span, strong, div, b');
+      for (let j = nodos.length - 1; j >= 0; j--) {
+        const t = (nodos[j].textContent || '').trim();
+        if (/^[+-]\d+$/.test(t)) {
+          const val = parseInt(t, 10) + bono;
+          nodos[j].textContent = (val >= 0 ? '+' : '') + val;
+          const tag = document.createElement('span');
+          tag.className = 'cc-skill-tag';
+          tag.title = 'Bonificador automático de ' + origenTxt;
+          tag.textContent = etiqueta;
+          nodos[j].parentNode.insertBefore(tag, nodos[j].nextSibling);
+          fila.setAttribute('data-cc-applied', origenTxt);
+          break;
+        }
+      }
+    }
+  }
+
+  function aplicarEfectosMecanicos(clases, ec, prof, calc) {
+    const modSab = obtenerModAtributo('SAB', calc);
+    const bonoSab = Math.max(1, modSab);
+
+    
+    const boxComp = document.getElementById('box-competencias-resumen');
+    if (boxComp) {
+      const viejo = boxComp.querySelector('.cc-comp-extra');
+      if (viejo) viejo.remove();
+      const div = document.createElement('div');
+      div.className = 'cc-comp-extra';
+      div.style.cssText = 'margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.35);font-size:0.76rem;line-height:1.4;';
+      const armList = prof.armaduras.size > 0 ? Array.from(prof.armaduras).join(', ') : 'Sin entrenamiento con armaduras';
+      div.innerHTML =
+        '<div><strong style="color:var(--accent-termis);">⚔️ Armas competentes:</strong> ' + escHtml(prof.etiquetasArmas.join(' · ')) + '</div>' +
+        '<div><strong style="color:var(--accent-seel);">🛡️ Armaduras:</strong> ' + escHtml(armList) + '</div>';
+      boxComp.appendChild(div);
+    }
+
+    
+    let trucosExtra = 0;
+    if (nivelDe(clases, /clerigo/) >= 1 && ec.ordenDivina === 'Taumaturgo') trucosExtra += 1;
+    if (nivelDe(clases, /druida/) >= 1 && ec.ordenPrimigenia === 'Mago') trucosExtra += 1;
+    if (nivelDe(clases, /explorador/) >= 2 && ec.estiloExplorador === 'Guerrero Druídico') trucosExtra += 2;
+    if (nivelDe(clases, /paladin/) >= 2 && ec.estiloPaladin === 'Guerrero Bendito') trucosExtra += 2;
+
+    const lblTrucos = document.getElementById('lbl-magia-trucos');
+    if (lblTrucos && trucosExtra > 0 && !lblTrucos.getAttribute('data-cc-applied')) {
+      const m = (lblTrucos.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
+      if (m) {
+        lblTrucos.innerHTML = m[1] + ' / ' + (Number(m[2]) + trucosExtra) +
+          ' <span style="font-size:0.66rem;color:var(--accent-termis);font-weight:700;">(+' + trucosExtra + ')</span>';
+        lblTrucos.setAttribute('data-cc-applied', '1');
+      }
+    }
+
+    
+    if (nivelDe(clases, /clerigo/) >= 1 && ec.ordenDivina === 'Taumaturgo') {
+      ajustarHabilidadDOM(/conocimiento\s+arcano|arcano/, bonoSab, '+' + bonoSab + ' SAB', 'Taumaturgo');
+      ajustarHabilidadDOM(/religion/, bonoSab, '+' + bonoSab + ' SAB', 'Taumaturgo');
+    }
+    if (nivelDe(clases, /druida/) >= 1 && ec.ordenPrimigenia === 'Mago') {
+      ajustarHabilidadDOM(/conocimiento\s+arcano|arcano/, bonoSab, '+' + bonoSab + ' SAB', 'Mago');
+      ajustarHabilidadDOM(/naturaleza/, bonoSab, '+' + bonoSab + ' SAB', 'Mago');
+    }
+
+    
+    const boxAlertas = document.getElementById('box-alertas-combate');
+    if (boxAlertas) {
+      const notas = [];
+      if (ec.golpesBenditos && nivelDe(clases, /clerigo/) >= 7) {
+        notas.push('✨ <strong>Golpes Benditos:</strong> ' + escHtml(ec.golpesBenditos) + (nivelDe(clases, /clerigo/) >= 14 ? ' (Mejorados Nv.14)' : ''));
+      }
+      if (ec.furiaElemental && nivelDe(clases, /druida/) >= 7) {
+        notas.push('⚡ <strong>Furia Elemental:</strong> ' + escHtml(ec.furiaElemental) + (nivelDe(clases, /druida/) >= 15 ? ' (Mejorada Nv.15)' : ''));
+      }
+      if (ec.furiaSalvaje && nivelDe(clases, /barbaro/, /corazon|salvaje|totem/) >= 3) {
+        notas.push('🐻 <strong>Corazón Salvaje:</strong> Furia ' + escHtml(ec.furiaSalvaje) + (ec.aspectoSalvaje ? ' · Aspecto ' + escHtml(ec.aspectoSalvaje) : '') + (ec.poderSalvaje ? ' · Poder ' + escHtml(ec.poderSalvaje) : ''));
+      }
+      if (ec.danoFanatico && nivelDe(clases, /barbaro/, /fanatico|zelote/) >= 3) {
+        notas.push('☀️ <strong>Furia Divina:</strong> +1d6+' + Math.floor(nivelDe(clases, /barbaro/, /fanatico|zelote/) / 2) + ' ' + escHtml(ec.danoFanatico));
+      }
+      if (ec.presaCazador && nivelDe(clases, /explorador/, /cazador/) >= 3) {
+        notas.push('🏹 <strong>Cazador:</strong> ' + escHtml(ec.presaCazador) + (ec.defensaCazador ? ' · ' + escHtml(ec.defensaCazador) : ''));
+      }
+      if (ec.elementoDraconico && nivelDe(clases, /hechicero/, /draconic/) >= 6) {
+        notas.push('🐉 <strong>Afinidad Dracónica:</strong> Resistencia a ' + escHtml(ec.elementoDraconico) + ' y +CAR al daño.');
+      }
+      if (ec.terrenoTierra && nivelDe(clases, /druida/, /tierra/) >= 3) {
+        notas.push('🌍 <strong>Círculo de la Tierra:</strong> Terreno ' + escHtml(ec.terrenoTierra));
+      }
+      if (ec.formaEstelar && nivelDe(clases, /druida/, /estrella/) >= 3) {
+        notas.push('⭐ <strong>Forma Estelar:</strong> ' + escHtml(ec.formaEstelar));
+      }
+      if (ec.modeloArmero && nivelDe(clases, /artifice/, /armero/) >= 3) {
+        notas.push('⚙️ <strong>Armero:</strong> Modelo ' + escHtml(ec.modeloArmero));
+      }
+      if (ec.canonArtillero && nivelDe(clases, /artifice/, /artillero/) >= 3) {
+        notas.push('🔫 <strong>Artillero:</strong> Cañón ' + escHtml(ec.canonArtillero));
+      }
+      if (ec.resistenciaInfernal && nivelDe(clases, /brujo/, /infernal/) >= 10) {
+        notas.push('🔥 <strong>Resistencia Infernal:</strong> ' + escHtml(ec.resistenciaInfernal));
+      }
+
+      const viejo = boxAlertas.querySelector('.cc-combat-box');
+      if (viejo) viejo.remove();
+      if (notas.length > 0) {
+        const div = document.createElement('div');
+        div.className = 'alert alert-info cc-combat-box';
+        div.style.cssText = 'font-size:0.78rem;margin-top:6px;margin-bottom:0;border-color:var(--accent-termis);';
+        div.innerHTML = notas.join('<br>');
+        boxAlertas.appendChild(div);
+      }
+    }
+  }
+
+  
+
+  function renderHtmlPanel(bloques, ec) {
+    return bloques.map(b => {
+      const actual = ec[b.clave] || '';
+      const pendiente = !actual
+        ? '<span class="badge badge-danger">Pendiente de elegir</span>'
+        : '<span class="badge badge-termis">Elegido: ' + escHtml(actual) + '</span>';
+
+      const btns = b.opciones.map(op => {
+        const activo = String(actual) === String(op.valor);
+        return '<button type="button" class="cc-opt-btn ' + (activo ? 'active' : '') +
+          '" onclick="window.ClassChoices.seleccionar(\'' + escAttr(b.clave) + '\',\'' + escAttr(op.valor) + '\')">' +
+          '<span class="cc-opt-name">' + op.icono + ' ' + escHtml(op.valor) + (activo ? ' ✓' : '') + '</span>' +
+          '<span class="cc-opt-desc">' + escHtml(op.desc) + '</span>' +
+        '</button>';
+      }).join('');
+
+      return '<div class="cc-group">' +
+        '<div class="cc-group-title"><span>' + escHtml(b.titulo) + '</span>' + pendiente + '</div>' +
+        '<div class="cc-options">' + btns + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderBarraPendientes(pendientes) {
+    const destinos = [
+      { id: 'cc-todo-origen', parent: document.getElementById('box-multiclase')?.parentNode },
+      { id: 'cc-todo-rasgos', parent: document.getElementById('box-siguiente-nivel')?.parentNode }
+    ];
+
+    destinos.forEach(d => {
+      if (!d.parent) return;
+      let bar = document.getElementById(d.id);
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = d.id;
+        d.parent.appendChild(bar);
+      }
+      if (pendientes.length === 0) {
+        bar.className = 'cc-todo-bar ok';
+        bar.innerHTML = '<div class="cc-todo-row"><span><strong>✓ Nivel al día:</strong> Todas las dotes, mejoras de característica, estilos, pericias y maestrías de tu nivel están cubiertas.</span></div>';
+      } else {
+        bar.className = 'cc-todo-bar';
+        bar.innerHTML =
+          '<strong style="color:#fde68a;">📋 Elecciones Pendientes de tu Nivel (' + pendientes.length + '):</strong>' +
+          pendientes.map(p =>
+            '<div class="cc-todo-row">' +
+              '<span>• ' + escHtml(p.texto) + '</span>' +
+              '<button type="button" class="btn-sm btn-seel" onclick="window.ClassChoices.irATab(\'' + escAttr(p.tab) + '\')">' + escHtml(p.btn) + '</button>' +
+            '</div>'
+          ).join('');
+      }
+    });
+  }
+
+  function renderTodoClassChoices(calc) {
+    const ec = asegurarElecciones();
+    const clases = obtenerInfoClases();
+    const bloques = construirBloquesEleccion(clases, calc);
+    const prof = calcularPerfilCompetencias(clases, ec);
+    const pendientes = calcularPendientesNivel(clases, ec);
+
+    
+    const boxRasgos = document.getElementById('box-rasgos-clase');
+    if (boxRasgos) {
+      let panel4 = document.getElementById('cc-panel-rasgos');
+      if (!panel4) {
+        panel4 = document.createElement('div');
+        panel4.id = 'cc-panel-rasgos';
+        panel4.className = 'cc-panel';
+        boxRasgos.parentNode.insertBefore(panel4, boxRasgos);
+      }
+      panel4.style.display = bloques.length > 0 ? 'block' : 'none';
+      panel4.innerHTML = bloques.length > 0 ? renderHtmlPanel(bloques, ec) : '';
+    }
+
+    
+    const boxMulti = document.getElementById('box-multiclase');
+    if (boxMulti && boxMulti.parentNode) {
+      let panel1 = document.getElementById('cc-panel-origen');
+      if (!panel1) {
+        panel1 = document.createElement('div');
+        panel1.id = 'cc-panel-origen';
+        panel1.className = 'cc-panel';
+        boxMulti.parentNode.appendChild(panel1);
+      }
+      panel1.style.display = bloques.length > 0 ? 'block' : 'none';
+      panel1.innerHTML = bloques.length > 0 ? renderHtmlPanel(bloques, ec) : '';
+    }
+
+    renderBarraPendientes(pendientes);
+    aplicarEfectosMecanicos(clases, ec, prof, calc);
+    actualizarSelectorArmas(prof);
+    auditarTablaAtaques(clases, ec, prof, calc);
+  }
+
+  
+
+  if (typeof crearEstadoInicial === 'function') {
+    const _origCrear_CC = crearEstadoInicial;
+    crearEstadoInicial = function () {
+      const base = _origCrear_CC();
+      base.eleccionesClase = crearEleccionesPorDefecto();
+      return base;
+    };
+  }
+
+  if (typeof normalizarPJ === 'function') {
+    const _origNorm_CC = normalizarPJ;
+    normalizarPJ = function (raw) {
+      const merged = _origNorm_CC(raw);
+      merged.eleccionesClase = Object.assign(crearEleccionesPorDefecto(), merged.eleccionesClase || {});
+      if (!Array.isArray(merged.eleccionesClase.maestriasArmas)) merged.eleccionesClase.maestriasArmas = [];
+      return merged;
+    };
+  }
+
+  if (typeof renderCabecera === 'function') {
+    const _origCab_CC = renderCabecera;
+    renderCabecera = function (calc) {
+      _origCab_CC(calc);
+      const ec = asegurarElecciones();
+      const clases = obtenerInfoClases();
+      const sub = document.getElementById('hero-subtitulo');
+      if (!sub) return;
+      const tags = [];
+      if (nivelDe(clases, /clerigo/) >= 1 && ec.ordenDivina) tags.push(ec.ordenDivina);
+      if (nivelDe(clases, /druida/) >= 1 && ec.ordenPrimigenia) tags.push(ec.ordenPrimigenia);
+      if (nivelDe(clases, /artifice/, /armero/) >= 3 && ec.modeloArmero) tags.push('Armero: ' + ec.modeloArmero);
+      if (nivelDe(clases, /hechicero/, /draconic/) >= 6 && ec.elementoDraconico) tags.push('Dracónico: ' + ec.elementoDraconico);
+      tags.forEach(t => {
+        sub.innerHTML += ' <span class="badge badge-termis">' + escHtml(t) + '</span>';
+      });
+    };
+  }
+
+  if (typeof recalcularYRenderizar === 'function') {
+    const _origRecalc_CC = recalcularYRenderizar;
+    recalcularYRenderizar = function (resetPGSiSube) {
+      _origRecalc_CC(resetPGSiSube);
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      renderTodoClassChoices(calc);
+    };
+  }
+
+  window.ClassChoices = {
+    seleccionar: function (clave, valor) {
+      const ec = asegurarElecciones();
+      ec[clave] = valor;
+      if (typeof recalcularYRenderizar === 'function') {
+        recalcularYRenderizar(false);
+      } else {
+        renderTodoClassChoices(null);
+      }
+      if (typeof showToast === 'function') {
+        showToast('Elección guardada: ' + valor + '. Recuerda pulsar «Guardar Ficha».');
+      }
+    },
+    toggleMaestria: function (claveArma, maxMaestrias) {
+      const ec = asegurarElecciones();
+      const idx = ec.maestriasArmas.indexOf(claveArma);
+      if (idx >= 0) {
+        ec.maestriasArmas.splice(idx, 1);
+      } else {
+        if (ec.maestriasArmas.length >= maxMaestrias) {
+          if (typeof showToast === 'function') {
+            showToast('Ya tienes el máximo de ' + maxMaestrias + ' Maestría(s) con Armas activas. Desactiva una primero.', true);
+          }
+          return;
+        }
+        ec.maestriasArmas.push(claveArma);
+      }
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    },
+    irATab: function (tabId) {
+      const btn = document.querySelector('.tab-btn[data-tab="' + tabId + '"]');
+      if (btn) btn.click();
+    },
+    refrescar: function () {
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      renderTodoClassChoices(calc);
+    }
+  };
+
+  function iniciarCC() {
+    const tbody = document.getElementById('tbody-ataques');
+    if (tbody && !observadorAtaquesCC) {
+      observadorAtaquesCC = new MutationObserver(function () {
+        if (!procesandoAtaquesCC) {
+          const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+          const ec = asegurarElecciones();
+          const clases = obtenerInfoClases();
+          auditarTablaAtaques(clases, ec, calcularPerfilCompetencias(clases, ec), calc);
+        }
+      });
+      observadorAtaquesCC.observe(tbody, { childList: true });
+    }
+    setTimeout(() => window.ClassChoices.refrescar(), 900);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarCC);
+  } else {
+    iniciarCC();
   }
 })();
 </script></body>
