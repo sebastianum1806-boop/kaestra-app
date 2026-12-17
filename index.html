@@ -17252,20 +17252,83 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
    
-  function obtenerProtesisInstaladas() {
-    if (typeof pj === 'undefined' || !pj || !Array.isArray(pj.protesis)) return [];
+  let obsProtesisKL = null;
+
+  function obtenerProtesisInstaladas(calc) {
     const dbNuc = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Nucleos_Kaestra)) ? DB.Nucleos_Kaestra : [];
-    return pj.protesis.map(item => {
-      const id = typeof item === 'string' ? item : (item.id || item.ID || '');
+    if (!dbNuc.length) return [];
+
+    const resolverLista = (arr) => arr.map(item => {
+      if (!item) return null;
+      if (typeof item === 'object' && item.Zona_O_Ranuras) return item;
+      const id = typeof item === 'string'
+        ? item
+        : (item.id || item.ID || item.protesisId || item.nombre || item.Nombre || '');
+      if (!id) return null;
       return dbNuc.find(n => n.ID === id || norm(n.Nombre) === norm(id)) || null;
     }).filter(Boolean);
+
+    
+    if (calc && typeof calc === 'object') {
+      const clavesCalc = Object.keys(calc).filter(k => /protes|implan/i.test(k) && Array.isArray(calc[k]) && calc[k].length > 0);
+      for (let i = 0; i < clavesCalc.length; i++) {
+        const res = resolverLista(calc[clavesCalc[i]]);
+        if (res.length > 0) return res;
+      }
+    }
+
+    
+    if (typeof pj !== 'undefined' && pj && typeof pj === 'object') {
+      const clavesPJ = Object.keys(pj).filter(k => Array.isArray(pj[k]) && pj[k].length > 0);
+      clavesPJ.sort((a, b) => (/protes|implan/i.test(b) ? 1 : 0) - (/protes|implan/i.test(a) ? 1 : 0));
+      for (let i = 0; i < clavesPJ.length; i++) {
+        const arr = pj[clavesPJ[i]];
+        const pareceProtesis = /protes|implan/i.test(clavesPJ[i]) ||
+          arr.some(el => typeof el === 'string' && /^PRO_/i.test(el)) ||
+          arr.some(el => el && typeof el === 'object' && /^PRO_/i.test(String(el.id || el.ID || '')));
+        if (!pareceProtesis) continue;
+        const res = resolverLista(arr);
+        if (res.length > 0) return res;
+      }
+    }
+
+    
+    const boxLista = document.getElementById('box-protesis-lista');
+    if (boxLista) {
+      const catalogoPro = dbNuc
+        .filter(n => /^PRO_/i.test(String(n.ID || '')) || /protesis/i.test(String(n.Categoria || '')))
+        .sort((a, b) => String(b.Nombre || '').length - String(a.Nombre || '').length);
+
+      const encontradas = [];
+      Array.from(boxLista.children || []).forEach(nodo => {
+        const txtNodo = norm(nodo.textContent || '');
+        if (!txtNodo) return;
+        const hit = catalogoPro.find(p => p.Nombre && txtNodo.indexOf(norm(p.Nombre)) !== -1);
+        if (hit) encontradas.push(hit);
+      });
+      if (encontradas.length > 0) return encontradas;
+    }
+
+    return [];
   }
 
   function renderMapaAnatomicoYSintonizacion(calc) {
     const boxCtb = document.getElementById('box-alertas-ctb');
     if (!boxCtb) return;
 
-    const instaladas = obtenerProtesisInstaladas();
+    
+    const boxListaDOM = document.getElementById('box-protesis-lista');
+    if (boxListaDOM && !obsProtesisKL) {
+      obsProtesisKL = new MutationObserver(function () {
+        setTimeout(() => {
+          const c = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+          renderMapaAnatomicoYSintonizacion(c);
+        }, 30);
+      });
+      obsProtesisKL.observe(boxListaDOM, { childList: true });
+    }
+
+    const instaladas = obtenerProtesisInstaladas(calc);
     const conteo = { nervioso: [], sup: [], inf: [], torso: [], flex: [] };
     let ctbCalc = 0;
     let cantConCTB = 0;
@@ -17283,9 +17346,17 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (z.indexOf('torso') !== -1 || z.indexOf('sensorial') !== -1) conteo.torso.push(p.Nombre);
     });
 
+    
+    let ctbMax = (calc && typeof calc.ctbMax === 'number') ? calc.ctbMax : null;
+    if (ctbMax === null) {
+      const lblCtb = document.getElementById('lbl-ctb-resumen');
+      const mCtb = lblCtb ? (lblCtb.textContent || '').match(/\d+\s*\/\s*(\d+)/) : null;
+      if (mCtb) ctbMax = Number(mCtb[1]);
+    }
     const bc = (calc && typeof calc.bc === 'number') ? calc.bc : (Math.ceil(getNivelTot(calc) / 4) + 1);
     const modCon = (calc && calc.mods && typeof calc.mods.CON === 'number') ? calc.mods.CON : 0;
-    const ctbMax = (calc && typeof calc.ctbMax === 'number') ? calc.ctbMax : Math.max(2, modCon + bc);
+    if (ctbMax === null) ctbMax = Math.max(2, modCon + bc);
+
     const ctbUsado = (calc && typeof calc.ctbUsado === 'number') ? calc.ctbUsado : ctbCalc;
     const ctbLibre = ctbMax - ctbUsado;
 
@@ -17302,7 +17373,10 @@ document.addEventListener('DOMContentLoaded', () => {
         lim.label + ': ' + n + '/' + lim.max + '</span>';
     });
 
-    
+    if (conteo.flex.length > 0) {
+      chips.push('<span class="badge badge-seel" title="' + esc(conteo.flex.join(' · ')) + '">Ext. Civil (Brazo/Pierna): ' + conteo.flex.length + '</span>');
+    }
+
     let sintHtml = '';
     if (cantConCTB === 0) {
       sintHtml = '<span class="badge badge-termis">Sintonización Prótesis: 0 espacios (solo civiles/sin implantes tácticos)</span>';
