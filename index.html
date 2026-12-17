@@ -2492,6 +2492,101 @@
     font-size: 0.78rem;
   }
   .fo-craft-btn:hover { border-color: var(--accent-brass); }
+   
+  .mc-box {
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: var(--radius-md);
+    font-size: 0.78rem;
+    line-height: 1.42;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mc-box.ok {
+    background: rgba(52, 211, 153, 0.08);
+    border: 1px solid var(--accent-termis);
+  }
+  .mc-box.warn {
+    background: rgba(245, 158, 11, 0.11);
+    border: 1px solid #f59e0b;
+  }
+  .mc-box.err {
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid var(--accent-danger);
+  }
+  .mc-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+   
+  .po-innate-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: rgba(99, 197, 255, 0.08);
+    border: 1px solid var(--accent-seel);
+    font-size: 0.78rem;
+  }
+  .po-innate-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 5px;
+  }
+  .po-bg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .po-armor-alert {
+    margin-top: 6px;
+    margin-bottom: 0;
+    font-size: 0.78rem;
+    border-color: var(--accent-danger) !important;
+  }
+  .po-print-only {
+    display: none;
+  }
+  @media print {
+    .po-bg-actions { display: none !important; }
+    .po-print-only {
+      display: block !important;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1.5px solid #1e293b;
+      border-radius: 6px;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      page-break-inside: avoid;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .po-print-only h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      border-bottom: 1px solid #475569;
+      padding-bottom: 3px;
+      color: #0f172a !important;
+      text-transform: uppercase;
+    }
+    .po-print-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .po-print-sec {
+      margin-bottom: 6px;
+    }
+    .po-print-sec strong {
+      color: #0f172a !important;
+    }
+  }
 </style>  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0e131a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12694,6 +12789,8 @@ document.addEventListener('DOMContentLoaded', () => {
           '<div class="co-audit-item"><label>Evacuación Masiva (100 po)</label><input id="co-aud-evac" type="number" min="0" value="0"></div>' +
           '<div class="co-audit-item"><label>Arresto Vivo 3+ Ranuras Menor (120 po)</label><input id="co-aud-arr-men" type="number" min="0" value="0"></div>' +
           '<div class="co-audit-item"><label>Arresto Vivo 3+ Ranuras Mayor (400 po)</label><input id="co-aud-arr-may" type="number" min="0" value="0"></div>' +
+          '<div class="co-audit-item"><label>Abatimiento 3+ Ranuras Menor (60 po · 50 %)</label><input id="co-aud-aba-men" type="number" min="0" value="0"></div>' +
+          '<div class="co-audit-item"><label>Abatimiento 3+ Ranuras Mayor (200 po · 50 %)</label><input id="co-aud-aba-may" type="number" min="0" value="0"></div>' +
           '<div class="co-audit-item"><label>Confiscación Clandestina (40 po)</label><input id="co-aud-conf" type="number" min="0" value="0"></div>' +
           '<div class="co-audit-item"><label>Protección Infraestructura (250 po)</label><input id="co-aud-infra" type="number" min="0" value="0"></div>' +
           '<div class="co-audit-item"><label>Amenaza Monstruosa (ND total × 50 po)</label><input id="co-aud-nd" type="number" min="0" step="0.5" value="0"></div>' +
@@ -12800,7 +12897,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     
     ['co-aud-rescate', 'co-aud-evac', 'co-aud-arr-men', 'co-aud-arr-may', 'co-aud-conf', 'co-aud-infra',
-      'co-aud-nd', 'co-aud-bono', 'co-aud-modo', 'co-aud-ppc', 'co-aud-dfama', 'co-aud-sueldo', 'co-aud-retencion'
+      'co-aud-nd', 'co-aud-bono', 'co-aud-modo', 'co-aud-ppc', 'co-aud-dfama', 'co-aud-sueldo', 'co-aud-retencion', 'co-aud-aba-men', 'co-aud-aba-may'
     ].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', recalcularResumenAuditoria);
@@ -12808,7 +12905,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('btn-co-aud-reset').addEventListener('click', function () {
-      ['co-aud-rescate', 'co-aud-evac', 'co-aud-arr-men', 'co-aud-arr-may', 'co-aud-conf', 'co-aud-infra', 'co-aud-nd', 'co-aud-bono'].forEach(id => {
+      ['co-aud-rescate', 'co-aud-evac', 'co-aud-arr-men', 'co-aud-arr-may', 'co-aud-conf', 'co-aud-infra', 'co-aud-nd', 'co-aud-bono', 'co-aud-aba-men', 'co-aud-aba-may'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = 0;
       });
@@ -13012,13 +13109,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const cEvac = Math.max(0, num('co-aud-evac'));
     const cMen = Math.max(0, num('co-aud-arr-men'));
     const cMay = Math.max(0, num('co-aud-arr-may'));
+    const cAbaMen = Math.max(0, num('co-aud-aba-men'));
+    const cAbaMay = Math.max(0, num('co-aud-aba-may'));
     const cConf = Math.max(0, num('co-aud-conf'));
     const cInf = Math.max(0, num('co-aud-infra'));
     const cNd = Math.max(0, num('co-aud-nd'));
     const cBono = num('co-aud-bono');
 
     const totalBruto = Math.max(0,
-      cResc * 15 + cEvac * 100 + cMen * 120 + cMay * 400 + cConf * 40 + cInf * 250 + cNd * 50 + cBono
+      cResc * 15 + cEvac * 100 + cMen * 120 + cMay * 400 +
+      cAbaMen * 60 + cAbaMay * 200 + cConf * 40 + cInf * 250 + cNd * 50 + cBono
     );
 
     const chks = Array.from(document.querySelectorAll('.co-aud-pj-chk:checked'));
@@ -13029,13 +13129,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const ciudad = CO.campana.ciudadActiva || 'Vesperia';
     const famaVal = Number((CO.campana.famaPorCiudad || {})[ciudad] || 0);
     const retener = Boolean((document.getElementById('co-aud-retencion') || {}).checked) && famaVal <= -1;
+    const sueldoCongelado = famaVal <= -6;
     const primaNetaPorPj = Math.round((retener ? primaPorPj * 0.75 : primaPorPj) * 100) / 100;
 
     const conceptos = [];
     if (cResc) conceptos.push('Rescate ×' + cResc);
     if (cEvac) conceptos.push('Evacuación ×' + cEvac);
-    if (cMen) conceptos.push('Arresto 3+ Menor ×' + cMen);
-    if (cMay) conceptos.push('Arresto 3+ Mayor ×' + cMay);
+    if (cMen) conceptos.push('Arresto Vivo 3+ Menor ×' + cMen);
+    if (cMay) conceptos.push('Arresto Vivo 3+ Mayor ×' + cMay);
+    if (cAbaMen) conceptos.push('Abatimiento 3+ Menor ×' + cAbaMen);
+    if (cAbaMay) conceptos.push('Abatimiento 3+ Mayor ×' + cAbaMay);
     if (cConf) conceptos.push('Confiscación ×' + cConf);
     if (cInf) conceptos.push('Infraestructura ×' + cInf);
     if (cNd) conceptos.push('Amenaza ND ' + cNd);
@@ -13046,6 +13149,7 @@ document.addEventListener('DOMContentLoaded', () => {
       primaBrutaPorPj: Math.round(primaPorPj * 100) / 100,
       primaNetaPorPj: primaNetaPorPj,
       retener: retener,
+      sueldoCongelado: sueldoCongelado,
       ids: ids,
       ppc: Math.max(0, Math.round(num('co-aud-ppc'))),
       deltaFama: Math.round(num('co-aud-dfama')),
@@ -13064,14 +13168,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const tasa = TASAS[calc.divisaLocal] || 1;
     const equivLocal = Math.round(calc.primaNetaPorPj * tasa * 100) / 100;
 
+    const avisoSueldo = calc.incluirSueldo
+      ? (calc.sueldoCongelado
+          ? ' · <strong style="color:#f87171;">⛔ Sueldo CONGELADO (Fama ' + calc.famaVal + ' · Sanción Consular)</strong>'
+          : ' · <strong>+ Sueldo Mensual PARTY automático (45/150/500/1500 po)</strong>')
+      : '';
+
     box.innerHTML =
       '<strong>Prima bruta total:</strong> ' + calc.totalBruto + ' po (Asark) · ' +
       '<strong>Por PJ (' + calc.ids.length + ' selec.):</strong> ' + calc.primaNetaPorPj + ' Asark' +
       (calc.divisaLocal !== 'Asark' ? ' (≈ ' + equivLocal + ' ' + calc.divisaLocal + ')' : '') +
       (calc.retener ? ' <span style="color:#fbbf24;">[Retención -25 % aplicada por Fama ' + calc.famaVal + ']</span>' : '') + '<br>' +
       '<strong>Extras:</strong> +' + calc.ppc + ' PPC c/u · Fama en ' + esc(calc.ciudad) + ': ' +
-      (calc.deltaFama >= 0 ? '+' : '') + calc.deltaFama +
-      (calc.incluirSueldo ? ' · <strong>+ Sueldo Mensual PARTY automático</strong>' : '');
+      (calc.deltaFama >= 0 ? '+' : '') + calc.deltaFama + avisoSueldo;
   }
 
   function renderHistorialAuditoria() {
@@ -14724,32 +14833,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function calcularPerfilCompetencias(clases, ec) {
     const prof = {
-      sencillas: true, 
+      sencillas: true,
       marciales: false,
-      marcialesLigeraSutil: false, 
-      marcialesCCLigera: false,    
-      armasFuego: false,           
+      marcialesLigeraSutil: false,
+      marcialesCCLigera: false,
+      armasFuego: false,
       pactoFilo: ec.pactoFilo === 'Sí' || ec.pactoFilo === true,
       armaduras: new Set(),
       etiquetasArmas: ['Armas sencillas']
     };
 
-    clases.forEach(c => {
+    clases.forEach((c, idx) => {
+      const esInicial = (idx === 0);
+
       if (/barbaro/.test(c.claseNorm)) {
         prof.marciales = true;
-        prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); prof.armaduras.add('Escudos');
+        prof.armaduras.add('Escudos');
+        if (esInicial) { prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); }
       }
       if (/guerrero|paladin/.test(c.claseNorm)) {
         prof.marciales = true;
-        prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); prof.armaduras.add('Pesadas'); prof.armaduras.add('Escudos');
+        prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); prof.armaduras.add('Escudos');
+        if (esInicial) prof.armaduras.add('Pesadas'); 
       }
       if (/explorador/.test(c.claseNorm)) {
         prof.marciales = true;
         prof.armaduras.add('Ligeras'); prof.armaduras.add('Medias'); prof.armaduras.add('Escudos');
       }
       if (/picaro/.test(c.claseNorm)) {
-        prof.marcialesLigeraSutil = true;
         prof.armaduras.add('Ligeras');
+        if (esInicial) prof.marcialesLigeraSutil = true;
       }
       if (/monje/.test(c.claseNorm)) {
         prof.marcialesCCLigera = true;
@@ -14786,7 +14899,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    
     if (tieneDote(/iniciado marcial|DOT_GEN_IMAR/)) prof.marciales = true;
     if (tieneDote(/maestro de armaduras ligeras|DOT_GEN_ALIG/)) { prof.armaduras.add('Ligeras'); prof.armaduras.add('Escudos'); }
     if (tieneDote(/maestro de armaduras medias|DOT_GEN_AMED/)) prof.armaduras.add('Medias');
@@ -15987,6 +16099,1384 @@ document.addEventListener('DOMContentLoaded', () => {
       renderPanelDotes(calc);
     }, 950);
   });
+})();
+</script>  <script>
+
+
+(function () {
+  'use strict';
+
+  
+  const REGLAS_MC = [
+    { key: 'barbaro',    rx: /barbaro/,    req: [['FUE']],          label: 'FUE 13+',          comp: 'Escudos y armas marciales (sin armaduras).' },
+    { key: 'bardo',      rx: /bardo/,      req: [['CAR']],          label: 'CAR 13+',          comp: 'Armaduras ligeras, +1 habilidad libre y +1 instrumento.' },
+    { key: 'brujo',      rx: /brujo/,      req: [['CAR']],          label: 'CAR 13+',          comp: 'Armaduras ligeras.' },
+    { key: 'clerigo',    rx: /clerigo/,    req: [['SAB']],          label: 'SAB 13+',          comp: 'Armaduras ligeras/medias y escudos (+ Orden Divina Nv.1).' },
+    { key: 'druida',     rx: /druida/,     req: [['SAB']],          label: 'SAB 13+',          comp: 'Armaduras ligeras y escudos (+ Orden Primigenia Nv.1).' },
+    { key: 'explorador', rx: /explorador/, req: [['DES'], ['SAB']], label: 'DES 13+ y SAB 13+',comp: 'Armas marciales, armaduras ligeras/medias, escudos y +1 habilidad de Explorador.' },
+    { key: 'guerrero',   rx: /guerrero/,   req: [['FUE', 'DES']],   label: 'FUE 13+ o DES 13+',comp: 'Armas marciales, armaduras ligeras/medias y escudos (NO otorga pesadas).' },
+    { key: 'hechicero',  rx: /hechicero/,  req: [['CAR']],          label: 'CAR 13+',          comp: 'Sin armas, armaduras ni habilidades adicionales.' },
+    { key: 'mago',       rx: /mago/,       req: [['INT']],          label: 'INT 13+',          comp: 'Sin armas, armaduras ni habilidades adicionales.' },
+    { key: 'monje',      rx: /monje/,      req: [['DES'], ['SAB']], label: 'DES 13+ y SAB 13+',comp: 'Armas sencillas y marciales CC Ligeras (Artes Marciales).' },
+    { key: 'paladin',    rx: /paladin/,    req: [['FUE'], ['CAR']], label: 'FUE 13+ y CAR 13+',comp: 'Armas marciales, armaduras ligeras/medias y escudos (NO otorga pesadas).' },
+    { key: 'picaro',     rx: /picaro/,     req: [['DES']],          label: 'DES 13+',          comp: 'Armaduras ligeras, Herramientas de ladrón y +1 habilidad de Pícaro.' },
+    { key: 'artifice',   rx: /artifice/,   req: [['INT']],          label: 'INT 13+',          comp: 'Armaduras ligeras/medias, escudos, herramientas y armas de fuego.' }
+  ];
+
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function buscarReglaClase(texto) {
+    const t = norm(texto);
+    return REGLAS_MC.find(r => r.rx.test(t)) || null;
+  }
+
+  function obtenerPuntajesFinales(calc) {
+    const siglas = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
+    const out = { FUE: 10, DES: 10, CON: 10, INT: 10, SAB: 10, CAR: 10 };
+
+    
+    if (calc) {
+      const fuente = calc.totales || calc.stats || calc.scores || calc.atributos || calc.caracteristicas;
+      if (fuente) {
+        let encontrados = 0;
+        siglas.forEach(s => {
+          if (typeof fuente[s] === 'number' && fuente[s] >= 1) {
+            out[s] = fuente[s];
+            encontrados++;
+          }
+        });
+        if (encontrados === 6) return out;
+      }
+    }
+
+    
+    const cards = document.querySelectorAll('#stats-container .stat-card, #stats-container > div');
+    cards.forEach(card => {
+      const txtUp = norm(card.textContent).toUpperCase();
+      siglas.forEach(s => {
+        if (txtUp.indexOf(s) === -1) return;
+        const el = card.querySelector('.stat-total, .stat-score, .stat-final, strong');
+        if (el) {
+          const val = parseInt(el.textContent, 10);
+          if (val >= 3 && val <= 30) out[s] = val;
+        }
+      });
+    });
+
+    return out;
+  }
+
+  function evaluarRequisitosClase(regla, scores) {
+    if (!regla) return { ok: true, faltantes: [] };
+    const faltantes = [];
+    regla.req.forEach(grupoOR => {
+      const cumpleGrupo = grupoOR.some(sigla => (scores[sigla] || 0) >= 13);
+      if (!cumpleGrupo) {
+        const desc = grupoOR.map(s => s + ' ' + (scores[s] || 0) + '/13').join(' o ');
+        faltantes.push(desc);
+      }
+    });
+    return { ok: faltantes.length === 0, faltantes: faltantes };
+  }
+
+  function analizarHardwareKaestra() {
+    const selB = document.getElementById('sel-brazalete');
+    const selMod = document.getElementById('sel-modulo-aux');
+    const boxProt = document.getElementById('box-protesis-lista');
+
+    const brazId = selB ? String(selB.value || '') : (typeof pj !== 'undefined' && pj ? String(pj.brazaleteId || pj.brazalete || '') : '');
+    const brazTxt = (selB && selB.selectedIndex >= 0) ? selB.options[selB.selectedIndex].text : '';
+    const brazNorm = norm(brazId + ' ' + brazTxt);
+
+    
+    const protBlob = norm(
+      (typeof pj !== 'undefined' && pj && Array.isArray(pj.protesis) ? JSON.stringify(pj.protesis) : '') +
+      ' ' + (boxProt ? boxProt.textContent : '')
+    );
+    const tieneBrazoSoberano = /pro_mae_sobe|brazo soberano/.test(protBlob);
+
+    let ranuras = 1;
+    let ilegal = false;
+    if (/bra_ileg|3\+|triple|ilegal/.test(brazNorm)) {
+      ranuras = 3;
+      ilegal = true;
+    } else if (/bra_binu|binucleo|2 ranura/.test(brazNorm) || tieneBrazoSoberano) {
+      ranuras = 2;
+    }
+
+    const modVal = selMod ? String(selMod.value || '').trim() : '';
+    const modTxt = (selMod && selMod.selectedIndex >= 0) ? norm(selMod.options[selMod.selectedIndex].text) : '';
+    const tieneModuloAux = modVal !== '' && modVal !== 'NINGUNO' && !/ningun|sin modulo|--/.test(modTxt);
+
+    return {
+      brazNombre: brazTxt || brazId || 'Sin brazalete',
+      ranuras: ranuras,
+      ilegal: ilegal,
+      tieneBrazoSoberano: tieneBrazoSoberano,
+      tieneModuloAux: tieneModuloAux
+    };
+  }
+
+  function etiquetarOpcionesClase2(scores, claveClase1) {
+    const sel2 = document.getElementById('sel-clase2');
+    if (!sel2) return;
+
+    for (let i = 0; i < sel2.options.length; i++) {
+      const opt = sel2.options[i];
+      if (!opt.value) continue;
+      if (!opt.getAttribute('data-mc-orig')) {
+        opt.setAttribute('data-mc-orig', opt.textContent);
+      }
+      const orig = opt.getAttribute('data-mc-orig');
+      const regla = buscarReglaClase(opt.value + ' ' + orig);
+      if (!regla) continue;
+
+      if (claveClase1 && regla.key === claveClase1) {
+        opt.textContent = '✕ ' + orig + ' (Ya es tu Clase I)';
+      } else {
+        const ev = evaluarRequisitosClase(regla, scores);
+        opt.textContent = (ev.ok ? '✓ ' : '⚠ ') + orig + (ev.ok ? '' : ' [Req: ' + regla.label + ']');
+      }
+    }
+  }
+
+  function renderValidacionMulticlase(calc) {
+    const chkM = document.getElementById('chk-multiclase');
+    const boxMulti = document.getElementById('box-multiclase');
+    const sel1 = document.getElementById('sel-clase1');
+    const sel2 = document.getElementById('sel-clase2');
+    const boxAlertasK = document.getElementById('box-alertas-kaestra');
+    if (!boxMulti || !sel1 || !sel2) return;
+
+    const scores = obtenerPuntajesFinales(calc);
+    const nom1 = sel1.selectedIndex >= 0 ? sel1.options[sel1.selectedIndex].text : '';
+    const regla1 = buscarReglaClase(sel1.value + ' ' + nom1);
+
+    
+    etiquetarOpcionesClase2(scores, regla1 ? regla1.key : '');
+
+    
+    const activo = Boolean((chkM && chkM.checked) || (typeof pj !== 'undefined' && pj && pj.multiclase));
+    const viejoOrigen = document.getElementById('mc-validador-origen');
+    const viejoKaestra = document.getElementById('mc-validador-kaestra');
+
+    if (!activo) {
+      if (viejoOrigen) viejoOrigen.remove();
+      if (viejoKaestra) viejoKaestra.remove();
+      return;
+    }
+
+    const origNom2 = sel2.selectedIndex >= 0
+      ? (sel2.options[sel2.selectedIndex].getAttribute('data-mc-orig') || sel2.options[sel2.selectedIndex].text)
+      : '';
+    const regla2 = buscarReglaClase(sel2.value + ' ' + origNom2);
+
+    const n1 = Math.max(0, Number((document.getElementById('inp-nivel1') || {}).value) || 0);
+    const n2 = Math.max(0, Number((document.getElementById('inp-nivel2') || {}).value) || 0);
+    const nivTotal = Math.max(n1 + n2, Number((document.getElementById('inp-nivel') || {}).value) || 1);
+
+    const ev1 = evaluarRequisitosClase(regla1, scores);
+    const ev2 = evaluarRequisitosClase(regla2, scores);
+    const hw = analizarHardwareKaestra();
+
+    const errores = [];
+    const avisos = [];
+
+    
+    if (regla1 && regla2 && regla1.key === regla2.key) {
+      errores.push({
+        txt: '<strong>Clase duplicada:</strong> No puedes elegir <strong>' + esc(origNom2) + '</strong> dos veces. Selecciona una clase diferente en Núcleo II.'
+      });
+    }
+
+    
+    if (!ev1.ok && regla1) {
+      errores.push({
+        txt: '<strong>Requisito Clase I (' + esc(nom1) + '):</strong> necesitas <strong>' + esc(regla1.label) + '</strong> para multiclasear (actual: ' + esc(ev1.faltantes.join(', ')) + ').'
+      });
+    }
+    if (!ev2.ok && regla2) {
+      errores.push({
+        txt: '<strong>Requisito Clase II (' + esc(origNom2) + '):</strong> necesitas <strong>' + esc(regla2.label) + '</strong> (actual: ' + esc(ev2.faltantes.join(', ')) + ').'
+      });
+    }
+
+    
+    if (hw.ranuras < 2) {
+      errores.push({
+        txt: '<strong>Brazalete insuficiente (1 ranura):</strong> llevas <em>' + esc(hw.brazNombre) + '</em>. Para operar 2 Núcleos Arcanos (multiclase) necesitas un <strong>Brazalete Binúcleo (2 ranuras)</strong> o un <em>Brazo Soberano</em>.',
+        btnHtml: '<button type="button" class="btn-sm btn-primary" onclick="window.MulticlassOps.equiparBinucleo()">⚙️ Equipar Binúcleo Táctico</button>'
+      });
+    } else if (hw.ranuras === 2 && hw.tieneModuloAux) {
+      errores.push({
+        txt: '<strong>Sin ranura para Módulo Auxiliar:</strong> tus 2 ranuras del brazalete ya están ocupadas por Núcleo I y Núcleo II. Desequipa el Módulo Auxiliar en Pestaña 5.',
+        btnHtml: '<button type="button" class="btn-sm btn-danger" onclick="window.MulticlassOps.quitarModuloAux()">✕ Quitar Módulo Aux.</button>'
+      });
+    }
+
+    
+    if (nivTotal < 2 || n1 < 1 || n2 < 1) {
+      errores.push({
+        txt: '<strong>Nivel 1 (Recluta en Evaluación):</strong> la multiclase requiere al menos <strong>Nivel Total 2</strong> (1 nivel en cada clase).'
+      });
+    } else if (nivTotal <= 4) {
+      avisos.push('📜 <strong>Licencia Provisional Binúcleo (Nv. 2–4):</strong> autorizada con aval de tu Héroe Mentor (Plena Autorización automática al alcanzar Nv. 5 · Oficial Táctico).');
+    }
+
+    
+    const conAtaqueExtra = /barbaro|explorador|guerrero|monje|paladin/;
+    if (regla1 && regla2 && conAtaqueExtra.test(regla1.key) && conAtaqueExtra.test(regla2.key) && n1 >= 5 && n2 >= 5) {
+      avisos.push('⚔️ <strong>Ataque Adicional:</strong> no se acumula entre dos clases (conservas el mayor).');
+    }
+    const sinArmadura = /barbaro|monje/;
+    if (regla1 && regla2 && sinArmadura.test(regla1.key) && sinArmadura.test(regla2.key)) {
+      avisos.push('🛡️ <strong>Defensa sin Armadura:</strong> en D&D 2024 solo puedes beneficiarte de una fórmula de CA sin armadura.');
+    }
+
+    
+    let box1 = viejoOrigen;
+    if (!box1) {
+      box1 = document.createElement('div');
+      box1.id = 'mc-validador-origen';
+      boxMulti.parentNode.insertBefore(box1, boxMulti.nextSibling);
+    }
+
+    const estadoCls = errores.length > 0 ? 'err' : (avisos.length > 0 ? 'warn' : 'ok');
+    box1.className = 'mc-box ' + estadoCls;
+
+    const filas = [];
+    if (errores.length === 0) {
+      filas.push(
+        '<div class="mc-item"><span><strong style="color:var(--accent-termis);">✓ Multiclase válida (D&amp;D 2024 + Kaestra):</strong> ' +
+        'cumples los requisitos de característica (' + esc(regla1 ? regla1.label : '') + ' / ' + esc(regla2 ? regla2.label : '') +
+        ') y cuentas con ' + hw.ranuras + ' ranuras de núcleo' + (hw.tieneBrazoSoberano ? ' (Brazo Soberano)' : '') + '.</span></div>'
+      );
+    } else {
+      filas.push('<strong style="color:#fca5a5;">⚠️ Requisitos de Multiclase Pendientes (' + errores.length + '):</strong>');
+      errores.forEach(e => {
+        filas.push('<div class="mc-item"><span>• ' + e.txt + '</span>' + (e.btnHtml || '') + '</div>');
+      });
+    }
+
+    avisos.forEach(a => filas.push('<div>' + a + '</div>'));
+
+    if (regla2 && (!regla1 || regla1.key !== regla2.key)) {
+      filas.push(
+        '<div style="border-top:1px dashed var(--border-subtle);padding-top:5px;color:var(--text-muted);">' +
+        '<strong>Competencias adquiridas de ' + esc(origNom2) + ' (2.ª clase):</strong> ' + esc(regla2.comp) +
+        ' <em>(Las tiradas de salvación siempre se conservan de la Clase I).</em></div>'
+      );
+    }
+
+    box1.innerHTML = filas.join('');
+
+    
+    if (boxAlertasK) {
+      const problemasHw = errores.filter(e => e.txt.indexOf('Brazalete insuficiente') !== -1 || e.txt.indexOf('Módulo Auxiliar') !== -1);
+      if (problemasHw.length === 0) {
+        if (viejoKaestra) viejoKaestra.remove();
+      } else {
+        let box5 = viejoKaestra;
+        if (!box5) {
+          box5 = document.createElement('div');
+          box5.id = 'mc-validador-kaestra';
+          boxAlertasK.appendChild(box5);
+        }
+        box5.className = 'mc-box err';
+        box5.style.marginBottom = '10px';
+        box5.innerHTML = problemasHw.map(e => '<div class="mc-item"><span>⚠️ ' + e.txt + '</span>' + (e.btnHtml || '') + '</div>').join('');
+      }
+    }
+  }
+
+   
+  window.MulticlassOps = {
+    equiparBinucleo: function () {
+      const selB = document.getElementById('sel-brazalete');
+      if (!selB) return;
+      let objetivo = '';
+      for (let i = 0; i < selB.options.length; i++) {
+        const val = selB.options[i].value;
+        const txt = norm(val + ' ' + selB.options[i].text);
+        if (val === 'BRA_BINU_TAC' || /binucleo reglamentario|binucleo tactico/.test(txt)) {
+          objetivo = val;
+          break;
+        }
+        if (!objetivo && /bra_binu|binucleo/.test(txt)) objetivo = val;
+      }
+      if (!objetivo) {
+        if (typeof showToast === 'function') showToast('Selecciona un Brazalete Binúcleo (2 ranuras) en la Pestaña 5.', true);
+        return;
+      }
+      selB.value = objetivo;
+      selB.dispatchEvent(new Event('change', { bubbles: true }));
+      if (typeof pj !== 'undefined' && pj) {
+        if ('brazaleteId' in pj) pj.brazaleteId = objetivo;
+        else pj.brazalete = objetivo;
+      }
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+      if (typeof showToast === 'function') showToast('⚙️ Brazalete Binúcleo Reglamentario Táctico (2 ranuras) equipado.');
+    },
+    quitarModuloAux: function () {
+      const selM = document.getElementById('sel-modulo-aux');
+      if (!selM) return;
+      selM.selectedIndex = 0;
+      selM.dispatchEvent(new Event('change', { bubbles: true }));
+      if (typeof pj !== 'undefined' && pj) {
+        if ('moduloAuxId' in pj) pj.moduloAuxId = selM.value || '';
+        else if ('moduloAux' in pj) pj.moduloAux = selM.value || '';
+      }
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+      if (typeof showToast === 'function') showToast('Módulo Auxiliar retirado: las 2 ranuras quedan dedicadas a tus dos Núcleos Arcanos.');
+    },
+    refrescar: function () {
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      renderValidacionMulticlase(calc);
+    }
+  };
+
+  if (typeof recalcularYRenderizar === 'function') {
+    const _origRecalc_MC = recalcularYRenderizar;
+    recalcularYRenderizar = function (resetPGSiSube) {
+      _origRecalc_MC(resetPGSiSube);
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      renderValidacionMulticlase(calc);
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    ['chk-multiclase', 'sel-clase1', 'sel-clase2', 'inp-nivel1', 'inp-nivel2', 'sel-brazalete', 'sel-modulo-aux']
+      .forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', () => setTimeout(() => window.MulticlassOps.refrescar(), 40));
+      });
+    setTimeout(() => window.MulticlassOps.refrescar(), 950);
+  });
+})();
+</script>  <script>
+
+
+(function () {
+  'use strict';
+
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function asegurarEstadoPO() {
+    if (typeof pj === 'undefined' || !pj) return { especieUsos: {}, equipoTrasfondoAplicado: '' };
+    if (!pj.especieUsos || typeof pj.especieUsos !== 'object') pj.especieUsos = {};
+    if (typeof pj.equipoTrasfondoAplicado !== 'string') pj.equipoTrasfondoAplicado = '';
+    return pj;
+  }
+
+  function getNivelTotal(calc) {
+    if (calc && typeof calc.nivelTotal === 'number') return calc.nivelTotal;
+    const n1 = Number((document.getElementById('inp-nivel1') || {}).value) || 1;
+    const chkM = document.getElementById('chk-multiclase');
+    const n2 = (chkM && chkM.checked) ? (Number((document.getElementById('inp-nivel2') || {}).value) || 0) : 0;
+    return Math.max(1, Number((document.getElementById('inp-nivel') || {}).value) || (n1 + n2));
+  }
+
+  function getScores(calc) {
+    const siglas = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
+    const out = { FUE: 10, DES: 10, CON: 10, INT: 10, SAB: 10, CAR: 10 };
+    if (calc) {
+      const src = calc.totales || calc.stats || calc.scores || calc.atributos || calc.caracteristicas;
+      if (src) {
+        let ok = 0;
+        siglas.forEach(s => { if (typeof src[s] === 'number' && src[s] >= 1) { out[s] = src[s]; ok++; } });
+        if (ok === 6) return out;
+      }
+    }
+    document.querySelectorAll('#stats-container .stat-card, #stats-container > div').forEach(card => {
+      const t = norm(card.textContent).toUpperCase();
+      siglas.forEach(s => {
+        if (t.indexOf(s) === -1) return;
+        const el = card.querySelector('.stat-total, .stat-score, .stat-final, strong');
+        if (el) {
+          const v = parseInt(el.textContent, 10);
+          if (v >= 3 && v <= 30) out[s] = v;
+        }
+      });
+    });
+    return out;
+  }
+
+  function getClasesActivas() {
+    const lista = [];
+    const leer = (selC, inpN, selS) => {
+      const cEl = document.getElementById(selC);
+      const nEl = document.getElementById(inpN);
+      const sEl = document.getElementById(selS);
+      if (!cEl || !cEl.value) return;
+      const cTxt = cEl.selectedIndex >= 0 ? cEl.options[cEl.selectedIndex].text : '';
+      const sTxt = sEl && sEl.selectedIndex >= 0 ? sEl.options[sEl.selectedIndex].text : '';
+      lista.push({
+        claseNorm: norm(cEl.value + ' ' + cTxt),
+        subNorm: norm((sEl ? sEl.value : '') + ' ' + sTxt),
+        nivel: Math.max(1, Number(nEl ? nEl.value : 1) || 1)
+      });
+    };
+    leer('sel-clase1', 'inp-nivel1', 'sel-subclase1');
+    const chkM = document.getElementById('chk-multiclase');
+    if (chkM && chkM.checked) leer('sel-clase2', 'inp-nivel2', 'sel-subclase2');
+    return lista;
+  }
+
+  function getDotesActivas(calc) {
+    if (calc && Array.isArray(calc.todasDotes)) return calc.todasDotes;
+    return [];
+  }
+
+  function tieneDotePO(dotes, rx) {
+    return dotes.some(d => rx.test(norm((d.ID || '') + ' ' + (d.Nombre || ''))));
+  }
+
+  
+
+  function calcularArmadurasPermitidas(clases, dotes) {
+    const set = new Set();
+    const ec = (typeof pj !== 'undefined' && pj && pj.eleccionesClase) ? pj.eleccionesClase : {};
+
+    clases.forEach((c, idx) => {
+      const esInicial = (idx === 0);
+      if (/barbaro/.test(c.claseNorm)) {
+        set.add('Escudo');
+        if (esInicial) { set.add('Ligera'); set.add('Media'); }
+      }
+      if (/guerrero|paladin/.test(c.claseNorm)) {
+        set.add('Ligera'); set.add('Media'); set.add('Escudo');
+        if (esInicial) set.add('Pesada');
+      }
+      if (/explorador/.test(c.claseNorm)) {
+        set.add('Ligera'); set.add('Media'); set.add('Escudo');
+      }
+      if (/picaro|brujo/.test(c.claseNorm)) {
+        set.add('Ligera');
+      }
+      if (/bardo/.test(c.claseNorm)) {
+        set.add('Ligera');
+        if (c.nivel >= 3 && /valor/.test(c.subNorm)) { set.add('Media'); set.add('Escudo'); }
+      }
+      if (/clerigo/.test(c.claseNorm)) {
+        set.add('Ligera'); set.add('Media'); set.add('Escudo');
+        if (ec.ordenDivina === 'Protector') set.add('Pesada');
+      }
+      if (/druida/.test(c.claseNorm)) {
+        set.add('Ligera'); set.add('Escudo');
+        if (ec.ordenPrimigenia === 'Guardián') set.add('Media');
+      }
+      if (/artifice/.test(c.claseNorm)) {
+        set.add('Ligera'); set.add('Media'); set.add('Escudo');
+        if (c.nivel >= 3 && /armero/.test(c.subNorm)) set.add('Pesada');
+      }
+    });
+
+    if (tieneDotePO(dotes, /maestro de armaduras ligeras|dot_gen_alig/)) { set.add('Ligera'); set.add('Escudo'); }
+    if (tieneDotePO(dotes, /maestro de armaduras medias|dot_gen_amed/)) set.add('Media');
+    if (tieneDotePO(dotes, /maestro de armaduras pesadas|dot_gen_apes/)) set.add('Pesada');
+    return set;
+  }
+
+  function clasificarArmadura(optVal, optTxt) {
+    const dbEq = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Equipo)) ? DB.Equipo : [];
+    const hit = dbEq.find(x => x.ID === optVal);
+    const blob = norm((hit ? (hit.Categoria + ' ' + hit.Nombre + ' ' + hit.Propiedades) : '') + ' ' + optVal + ' ' + optTxt);
+    if (!optVal || /sin armadura|ningun|sin escudo|--/.test(blob)) return null;
+    if (/escudo|prt_esc_16|prt_ema_17/.test(blob)) return 'Escudo';
+    if (/pesada|cota guarnecida|cota de malla|bandas|placas|ingenieria pesada/.test(blob)) return 'Pesada';
+    if (/media|pieles|camisote|escamas|coraza|semiplacas|levita/.test(blob)) return 'Media';
+    if (/ligera|acolchada|cuero|gaban/.test(blob)) return 'Ligera';
+    return null;
+  }
+
+  function auditarArmadurasYVuelo(clases, dotes) {
+    const selArm = document.getElementById('sel-armadura');
+    const selEsc = document.getElementById('sel-escudo');
+    const boxAlertas = document.getElementById('box-alertas-combate');
+    if (!selArm && !selEsc) return;
+
+    const permitidas = calcularArmadurasPermitidas(clases, dotes);
+    const etiquetar = (sel) => {
+      if (!sel) return null;
+      let tipoActivo = null;
+      for (let i = 0; i < sel.options.length; i++) {
+        const opt = sel.options[i];
+        if (!opt.getAttribute('data-po-orig')) opt.setAttribute('data-po-orig', opt.textContent);
+        const orig = opt.getAttribute('data-po-orig');
+        const tipo = clasificarArmadura(opt.value, orig);
+        if (!tipo) {
+          opt.textContent = orig;
+          continue;
+        }
+        const ok = permitidas.has(tipo);
+        opt.textContent = (ok ? '✓ ' : '⚠ [Sin comp.] ') + orig;
+        if (i === sel.selectedIndex) tipoActivo = { tipo: tipo, nombre: orig, ok: ok };
+      }
+      return tipoActivo;
+    };
+
+    const armAct = etiquetar(selArm);
+    const escAct = etiquetar(selEsc);
+
+    
+    const selEsp = document.getElementById('sel-especie');
+    const espVal = selEsp ? selEsp.value : '';
+    const espTxt = (selEsp && selEsp.selectedIndex >= 0) ? selEsp.options[selEsp.selectedIndex].text : '';
+    const esAviarVolador = (/avi_planeador|avi_rapaz|avi_nocturno/.test(norm(espVal)) ||
+      (/aviar/.test(norm(espTxt)) && !/corvido/.test(norm(espTxt))));
+
+    const avisos = [];
+    if (armAct && !armAct.ok) {
+      avisos.push('🛡️ <strong>Sin entrenamiento con Armadura ' + esc(armAct.tipo) + ' (' + esc(armAct.nombre) + '):</strong> sufres <strong>Desventaja</strong> en pruebas, salvaciones y ataques de FUE/DES y <strong>NO puedes lanzar conjuros</strong>.');
+    }
+    if (escAct && !escAct.ok) {
+      avisos.push('🛡️ <strong>Sin entrenamiento con Escudo (' + esc(escAct.nombre) + '):</strong> sufres <strong>Desventaja</strong> en pruebas, salvaciones y ataques de FUE/DES y <strong>NO puedes lanzar conjuros</strong>.');
+    }
+    if (esAviarVolador && armAct && (armAct.tipo === 'Media' || armAct.tipo === 'Pesada')) {
+      avisos.push('🪽 <strong>Vuelo Aviar bloqueado:</strong> llevar Armadura ' + esc(armAct.tipo) + ' anula tu velocidad de Vuelo (30 pies).');
+    }
+
+    if (boxAlertas) {
+      const viejo = boxAlertas.querySelector('.po-armor-alert');
+      if (viejo) viejo.remove();
+      if (avisos.length > 0) {
+        const div = document.createElement('div');
+        div.className = 'alert alert-danger po-armor-alert';
+        div.innerHTML = avisos.join('<br>');
+        boxAlertas.appendChild(div);
+      }
+    }
+  }
+
+  
+
+  function renderEspecieInteractiva(calc) {
+    const selEsp = document.getElementById('sel-especie');
+    const boxInfo = document.getElementById('box-especie-info');
+    if (!selEsp || !boxInfo) return;
+
+    asegurarEstadoPO();
+    const espId = String(selEsp.value || '').toUpperCase();
+    const niv = getNivelTotal(calc);
+    const usos = (typeof pj !== 'undefined' && pj && pj.especieUsos) ? pj.especieUsos : {};
+
+    
+    const innatos = [];
+    if (espId === 'AVI_PLANEADOR') {
+      innatos.push({ key: 'avi_friends', nombre: 'Amistad (Truco)', tipo: 'voluntad' });
+    }
+    if (espId === 'AVI_RAPAZ') {
+      innatos.push({ key: 'avi_gust', nombre: 'Ráfaga (Truco)', tipo: 'voluntad' });
+      if (niv >= 3) innatos.push({ key: 'avi_wind', nombre: 'Viento Protector (Nv.2)', tipo: '1dl' });
+    }
+    if (espId === 'ACU_MAREA') {
+      innatos.push({ key: 'acu_acid', nombre: 'Salpicadura Ácida (Truco)', tipo: 'voluntad' });
+      if (niv >= 3) innatos.push({ key: 'acu_water', nombre: 'Crear o Destruir Agua (Nv.1)', tipo: '1dl' });
+      if (niv >= 5) innatos.push({ key: 'acu_walk', nombre: 'Caminar sobre el Agua (Nv.3)', tipo: '1dl' });
+    }
+    if (espId === 'ACU_PELAGICO') {
+      innatos.push({ key: 'trit_fog', nombre: 'Nube de Niebla (Nv.1)', tipo: '1dl' });
+      if (niv >= 3) innatos.push({ key: 'trit_gust', nombre: 'Ráfaga de Viento (Nv.2)', tipo: '1dl' });
+      if (niv >= 5) innatos.push({ key: 'trit_walk', nombre: 'Caminar sobre el Agua (Nv.3)', tipo: '1dl' });
+    }
+
+    
+    let notaHab = '';
+    if (espId === 'HUM_BASE') notaHab = '🎯 <strong>Diestro (Humano):</strong> recuerda marcar +1 habilidad libre en la tabla de Habilidades.';
+    else if (espId === 'AVI_CORVIDO') notaHab = '🎯 <strong>Recuerdo de Córvido:</strong> recuerda marcar +2 habilidades libres en Habilidades.';
+    else if (espId === 'FEL_ROBUSTO') notaHab = '🎯 <strong>Instinto de Cazador (Leonino):</strong> marca +1 entre Atletismo, Intimidación, Percepción o Supervivencia.';
+    else if (espId === 'FAU_EQUINO') notaHab = '🎯 <strong>Afinidad Natural (Centauro):</strong> marca +1 entre Trato con Animales, Medicina, Naturaleza o Supervivencia.';
+    else if (espId === 'FAU_CERVIDO') notaHab = '🎯 <strong>Paso de la Maleza (Cérvido):</strong> marca +1 entre Sigilo o Percepción.';
+
+    
+    let box1 = document.getElementById('po-especie-extra');
+    if (innatos.length === 0 && !notaHab) {
+      if (box1) box1.remove();
+    } else {
+      if (!box1) {
+        box1 = document.createElement('div');
+        box1.id = 'po-especie-extra';
+        box1.className = 'po-innate-box';
+        boxInfo.parentNode.insertBefore(box1, boxInfo.nextSibling);
+      }
+      let html = '';
+      if (notaHab) html += '<div style="margin-bottom:' + (innatos.length ? '6px' : '0') + ';">' + notaHab + '</div>';
+      if (innatos.length > 0) {
+        html += '<div><strong>✨ Magia Innata de Especie (sin espacio de conjuro):</strong></div>' +
+          '<div class="po-innate-row">' +
+          innatos.map(sp => {
+            if (sp.tipo === 'voluntad') {
+              return '<span class="badge badge-seel">∞ ' + esc(sp.nombre) + '</span>';
+            }
+            const usado = Boolean(usos[sp.key]);
+            return '<button type="button" class="btn-sm ' + (usado ? '' : 'btn-termis') +
+              '" onclick="window.PolishOps.toggleInnate(\'' + esc(sp.key) + '\')">' +
+              (usado ? '✓ ' + esc(sp.nombre) + ' (Usado · DL)' : '⚡ ' + esc(sp.nombre) + ' (1/DL)') +
+            '</button>';
+          }).join('') + '</div>';
+      }
+      box1.innerHTML = html;
+    }
+
+    
+    const tabMagia = document.getElementById('tab-magia');
+    let box3 = document.getElementById('po-magia-innata');
+    if (tabMagia) {
+      if (innatos.length === 0) {
+        if (box3) box3.remove();
+      } else {
+        if (!box3) {
+          box3 = document.createElement('div');
+          box3.id = 'po-magia-innata';
+          box3.className = 'card';
+          tabMagia.insertBefore(box3, tabMagia.firstChild);
+        }
+        box3.innerHTML =
+          '<div class="card-title"><span>✨ Conjuros Innatos de Especie (Kaestra)</span><span class="badge badge-seel">Recarga: Descanso Largo</span></div>' +
+          '<div class="po-innate-row">' +
+          innatos.map(sp => {
+            if (sp.tipo === 'voluntad') return '<span class="badge badge-seel">∞ ' + esc(sp.nombre) + ' (A voluntad)</span>';
+            const usado = Boolean(usos[sp.key]);
+            return '<button type="button" class="btn-sm ' + (usado ? '' : 'btn-termis') +
+              '" onclick="window.PolishOps.toggleInnate(\'' + esc(sp.key) + '\')">' +
+              (usado ? '✓ ' + esc(sp.nombre) + ' — Usado' : '⚡ Lanzar ' + esc(sp.nombre) + ' (1/DL)') +
+            '</button>';
+          }).join('') + '</div>';
+      }
+    }
+  }
+
+  
+
+  function evaluarPrerrequisitoDote(dote, nivTot, scores, clases, armadurasPerm, tieneMagia) {
+    const faltan = [];
+    const reqNiv = Number(dote.Nivel_Minimo || 1);
+    if (nivTot < reqNiv) faltan.push('Nv.' + reqNiv + '+');
+
+    const pr = norm(dote.Prerrequisitos || '');
+    if (!pr || pr === 'ninguno') return faltan;
+
+    
+    if (pr.indexOf('estilo de combate') !== -1) {
+      const puedeEstilo = clases.some(c =>
+        (/guerrero/.test(c.claseNorm) && c.nivel >= 1) ||
+        (/paladin|explorador/.test(c.claseNorm) && c.nivel >= 2)
+      );
+      if (!puedeEstilo) faltan.push('Rasgo Estilo');
+    }
+
+    
+    if (pr.indexOf('lanzamiento de conjuros') !== -1 && !tieneMagia) {
+      faltan.push('Magia');
+    }
+
+    
+    if (pr.indexOf('entrenamiento con escudos') !== -1 && !armadurasPerm.has('Escudo')) faltan.push('Escudos');
+    if (pr.indexOf('armaduras medias') !== -1 && !armadurasPerm.has('Media')) faltan.push('Arm. Media');
+    if (pr.indexOf('armaduras pesadas') !== -1 && !armadurasPerm.has('Pesada')) faltan.push('Arm. Pesada');
+
+    
+    const mStat = pr.match(/((?:fue|des|con|int|sab|car)(?:[\s,]+(?:o\s+)?(?:fue|des|con|int|sab|car))*)\s*13\+/);
+    if (mStat) {
+      const siglas = mStat[1].toUpperCase().match(/FUE|DES|CON|INT|SAB|CAR/g) || [];
+      if (siglas.length > 0 && !siglas.some(s => (scores[s] || 0) >= 13)) {
+        faltan.push(siglas.join('/') + ' 13+');
+      }
+    }
+
+    return faltan;
+  }
+
+  function etiquetarSelectorDotes(calc, clases, dotes) {
+    const sel = document.getElementById('sel-add-dote');
+    const dbDotes = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Dotes)) ? DB.Dotes : [];
+    if (!sel || !dbDotes.length) return;
+
+    const nivTot = getNivelTotal(calc);
+    const scores = getScores(calc);
+    const armPerm = calcularArmadurasPermitidas(clases, dotes);
+    const tieneMagia = Boolean(
+      (calc && calc.magia && (calc.magia.nivelMax > 0 || calc.magia.pactoCant > 0 || calc.magia.esLanzador)) ||
+      clases.some(c => /bardo|brujo|clerigo|druida|hechicero|mago|artifice/.test(c.claseNorm) || (/explorador|paladin/.test(c.claseNorm) && c.nivel >= 1)) ||
+      tieneDotePO(dotes, /iniciado en la magia|dot_ori_im/)
+    );
+
+    for (let i = 0; i < sel.options.length; i++) {
+      const opt = sel.options[i];
+      if (!opt.value) continue;
+      if (!opt.getAttribute('data-po-orig')) opt.setAttribute('data-po-orig', opt.textContent);
+      const orig = opt.getAttribute('data-po-orig');
+      const dObj = dbDotes.find(x => x.ID === opt.value || norm(x.Nombre) === norm(orig));
+      if (!dObj) continue;
+
+      const faltan = evaluarPrerrequisitoDote(dObj, nivTot, scores, clases, armPerm, tieneMagia);
+      opt.textContent = faltan.length === 0 ? ('✓ ' + orig) : ('⚠ ' + orig + ' [Req: ' + faltan.join(', ') + ']');
+    }
+  }
+
+  
+  function aplicarHabilidadEnPJ(nombreHabilidad, modo) {
+    if (!nombreHabilidad || typeof pj === 'undefined' || !pj) return false;
+    const obj = pj.habilidades || pj.skills;
+    if (!obj || typeof obj !== 'object') return false;
+
+    const objetivo = norm(nombreHabilidad);
+    let claveReal = Object.keys(obj).find(k => norm(k) === objetivo || norm(k).indexOf(objetivo) !== -1 || objetivo.indexOf(norm(k)) !== -1);
+
+    
+    if (!claveReal) {
+      const filas = document.querySelectorAll('#skills-container > div, #skills-container .skill-row');
+      for (let i = 0; i < filas.length; i++) {
+        if (norm(filas[i].textContent).indexOf(objetivo) !== -1) {
+          const html = filas[i].outerHTML || '';
+          const m = html.match(/['"]([^'"]+)['"]/);
+          if (m && norm(m[1]).indexOf(objetivo.slice(0, 5)) !== -1) {
+            claveReal = m[1];
+            break;
+          }
+        }
+      }
+    }
+    if (!claveReal) claveReal = nombreHabilidad;
+
+    const actual = Number(obj[claveReal] || 0);
+    let nuevo = actual;
+    if (modo === 'pericia') {
+      nuevo = 2; 
+    } else if (modo === 'subir') {
+      nuevo = actual >= 1 ? 2 : 1; 
+    }
+
+    if (nuevo !== actual) {
+      obj[claveReal] = nuevo;
+      if (typeof showToast === 'function') {
+        showToast((nuevo === 2 ? '★ Pericia' : '● Competencia') + ' aplicada automáticamente en ' + nombreHabilidad + '.');
+      }
+      return true;
+    }
+    return false;
+  }
+
+  
+
+  function obtenerTrasfondoActual() {
+    const sel = document.getElementById('sel-trasfondo');
+    const dbT = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Trasfondos)) ? DB.Trasfondos : [];
+    if (!sel || !dbT.length) return null;
+    return dbT.find(t => t.ID === sel.value) || null;
+  }
+
+  function renderBotonesTrasfondo() {
+    const lbl = document.getElementById('lbl-equipo-trasfondo');
+    if (!lbl || !lbl.parentNode) return;
+
+    const trf = obtenerTrasfondoActual();
+    let wrap = document.getElementById('po-bg-actions');
+    if (!trf || !trf.Equipo_Inicial) {
+      if (wrap) wrap.remove();
+      return;
+    }
+
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'po-bg-actions';
+      wrap.className = 'po-bg-actions';
+      lbl.parentNode.appendChild(wrap);
+    }
+
+    const aplicado = (typeof pj !== 'undefined' && pj && pj.equipoTrasfondoAplicado) ? pj.equipoTrasfondoAplicado : '';
+    wrap.innerHTML =
+      '<button type="button" class="btn-sm btn-termis" onclick="window.PolishOps.aplicarTrasfondo(\'A\')">🎒 Cargar Opción A (Equipo + Oro)</button>' +
+      '<button type="button" class="btn-sm btn-seel" onclick="window.PolishOps.aplicarTrasfondo(\'B\')">🪙 Cargar Opción B (50 po)</button>' +
+      (aplicado ? '<span class="badge badge-brass">✓ ' + esc(aplicado) + ' aplicada</span>' : '');
+  }
+
+  function aplicarEquipoTrasfondo(opcion) {
+    const trf = obtenerTrasfondoActual();
+    if (!trf || typeof pj === 'undefined' || !pj) return;
+    asegurarEstadoPO();
+
+    const texto = String(trf.Equipo_Inicial || '');
+    if (opcion === 'B') {
+      if (!confirm('¿Establecer tus fondos iniciales en 50 po (Opción B de ' + trf.Nombre + ')? Esto reemplazará el saldo actual en Fondos.')) return;
+      pj.oro = 50;
+      if (document.getElementById('inp-oro')) document.getElementById('inp-oro').value = 50;
+      pj.equipoTrasfondoAplicado = 'Opción B (50 po)';
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+      if (typeof showToast === 'function') showToast('🪙 Opción B aplicada: 50 po acreditados en tu monedero.');
+      return;
+    }
+
+    
+    const parteA = texto.split('|')[0].replace(/opci[oó]n\s*a\s*:/i, '').trim();
+    if (!confirm('¿Cargar el paquete inicial de ' + trf.Nombre + ' (' + parteA + ') a tu Mochila Clicable y reemplazar tus Fondos por el oro indicado?')) return;
+
+    const piezas = parteA.split(',').map(s => s.trim()).filter(Boolean);
+    let oroA = 0;
+    let agregados = 0;
+
+    if (!Array.isArray(pj.mochila)) pj.mochila = [];
+    if (!pj.municion || typeof pj.municion !== 'object') pj.municion = {};
+
+    piezas.forEach(p => {
+      const mOro = p.match(/^(\d+)\s*po$/i);
+      if (mOro) {
+        oroA = Number(mOro[1]);
+        return;
+      }
+      const mFle = p.match(/^(\d+)\s*flechas?$/i);
+      if (mFle) { pj.municion['Flechas'] = (Number(pj.municion['Flechas']) || 0) + Number(mFle[1]); agregados++; return; }
+      const mVir = p.match(/^(\d+)\s*virotes?$/i);
+      if (mVir) { pj.municion['Virotes'] = (Number(pj.municion['Virotes']) || 0) + Number(mVir[1]); agregados++; return; }
+
+      let cant = 1;
+      let nombre = p;
+      const mQty = p.match(/^(\d+)\s+(.+)$/);
+      if (mQty) { cant = Number(mQty[1]); nombre = mQty[2].trim(); }
+
+      const exist = pj.mochila.find(x => norm(x.nombre) === norm(nombre));
+      if (exist) exist.cantidad = (Number(exist.cantidad) || 0) + cant;
+      else {
+        pj.mochila.push({
+          id: 'TRF_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          nombre: nombre.charAt(0).toUpperCase() + nombre.slice(1),
+          categoria: 'Equipo',
+          cantidad: cant,
+          peso: 1,
+          efecto: 'Equipo inicial (' + trf.Nombre + ')'
+        });
+      }
+      agregados++;
+    });
+
+    if (oroA > 0) {
+      pj.oro = oroA;
+      if (document.getElementById('inp-oro')) document.getElementById('inp-oro').value = oroA;
+    }
+    pj.equipoTrasfondoAplicado = 'Opción A';
+
+    if (window.InventoryOps && typeof window.InventoryOps.refrescar === 'function') window.InventoryOps.refrescar();
+    if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    if (typeof showToast === 'function') showToast('🎒 Opción A cargada: ' + agregados + ' objeto(s) en Mochila y ' + oroA + ' po.');
+  }
+
+  
+
+  function renderAnexoImpresion() {
+    const main = document.querySelector('main.container') || document.body;
+    if (!main || typeof pj === 'undefined' || !pj) return;
+
+    let box = document.getElementById('po-print-addon');
+    if (!box) {
+      box = document.createElement('section');
+      box.id = 'po-print-addon';
+      box.className = 'po-print-only';
+      main.appendChild(box);
+    }
+
+    const ec = pj.eleccionesClase || {};
+    const dc = pj.dotesConfig || {};
+    const mochila = Array.isArray(pj.mochila) ? pj.mochila : [];
+    const mun = pj.municion || {};
+
+    const eleccionesTxt = [];
+    Object.keys(ec).forEach(k => {
+      if (k === 'maestriasArmas') {
+        if (Array.isArray(ec[k]) && ec[k].length) eleccionesTxt.push('Maestrías Armas: ' + ec[k].join(', '));
+      } else if (ec[k] && ec[k] !== 'No') {
+        eleccionesTxt.push(k.replace(/([A-Z])/g, ' $1') + ': ' + ec[k]);
+      }
+    });
+
+    const dotesExtraTxt = [];
+    if (dc.fabricanteHerramientas && dc.fabricanteHerramientas.length) dotesExtraTxt.push('Fabricante (-20 %): ' + dc.fabricanteHerramientas.join(', '));
+    if (dc.objetoFabricadoActual) dotesExtraTxt.push('Objeto Fabricación Rápida: ' + dc.objetoFabricadoActual);
+    if (dc.musicoInstrumentos && dc.musicoInstrumentos.length) dotesExtraTxt.push('Músico: ' + dc.musicoInstrumentos.join(', '));
+    if (dc.habilidosoExtra && dc.habilidosoExtra.length) dotesExtraTxt.push('Habilidoso: ' + dc.habilidosoExtra.join(', '));
+    if (dc.adeptoElemento) dotesExtraTxt.push('Adepto Elemental: ' + dc.adeptoElemento);
+    if (dc.hadasConjuro) dotesExtraTxt.push('Tocado por Hadas: Paso Brumoso + ' + dc.hadasConjuro);
+    if (dc.sombrasConjuro) dotesExtraTxt.push('Tocado por Sombras: Invisibilidad + ' + dc.sombrasConjuro);
+    if (dc.epicoEnergia && dc.epicoEnergia.length) dotesExtraTxt.push('Resistencia Épica: ' + dc.epicoEnergia.join(', '));
+
+    const mochilaTxt = mochila.length
+      ? mochila.map(it => esc(it.nombre) + ' ×' + Number(it.cantidad || 1)).join(' · ')
+      : 'Sin objetos en mochila estructurada.';
+
+    const munTxt = Object.keys(mun)
+      .filter(k => Number(mun[k]) > 0)
+      .map(k => esc(k) + ': ' + Number(mun[k]))
+      .join(' · ') || '—';
+
+    box.innerHTML =
+      '<h4>Anexo Táctico de Ficha — Elecciones, Dotes y Mochila (Kaestra D&amp;D 2024)</h4>' +
+      '<div class="po-print-grid">' +
+        '<div>' +
+          '<div class="po-print-sec"><strong>Elecciones de Clase y Subclase:</strong> ' + esc(eleccionesTxt.join(' | ') || 'Ninguna registrada') + '</div>' +
+          '<div class="po-print-sec"><strong>Opciones de Dotes y Herramientas:</strong> ' + esc(dotesExtraTxt.join(' | ') || 'Ninguna registrada') + '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="po-print-sec"><strong>Mochila Estructurada:</strong> ' + mochilaTxt + '</div>' +
+          '<div class="po-print-sec"><strong>Munición y Carcaj:</strong> ' + munTxt + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  
+
+  function ejecutarTodoPolish(calc) {
+    const clases = getClasesActivas();
+    const dotes = getDotesActivas(calc);
+    try { auditarArmadurasYVuelo(clases, dotes); } catch (e) {}
+    try { renderEspecieInteractiva(calc); } catch (e) {}
+    try { etiquetarSelectorDotes(calc, clases, dotes); } catch (e) {}
+    try { renderBotonesTrasfondo(); } catch (e) {}
+    try { renderAnexoImpresion(); } catch (e) {}
+  }
+
+  
+  if (typeof crearEstadoInicial === 'function') {
+    const _origCrear_PO = crearEstadoInicial;
+    crearEstadoInicial = function () {
+      const base = _origCrear_PO();
+      base.especieUsos = {};
+      base.equipoTrasfondoAplicado = '';
+      return base;
+    };
+  }
+
+  if (typeof normalizarPJ === 'function') {
+    const _origNorm_PO = normalizarPJ;
+    normalizarPJ = function (raw) {
+      const merged = _origNorm_PO(raw);
+      merged.especieUsos = (merged.especieUsos && typeof merged.especieUsos === 'object') ? merged.especieUsos : {};
+      merged.equipoTrasfondoAplicado = String(merged.equipoTrasfondoAplicado || '');
+      return merged;
+    };
+  }
+
+  if (typeof recalcularYRenderizar === 'function') {
+    const _origRecalc_PO = recalcularYRenderizar;
+    recalcularYRenderizar = function (resetPGSiSube) {
+      _origRecalc_PO(resetPGSiSube);
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      ejecutarTodoPolish(calc);
+    };
+  }
+
+  
+  function engancharAutoPericias() {
+    if (window.ClassChoices && typeof window.ClassChoices.seleccionar === 'function' && !window.ClassChoices._poWrapped) {
+      const origSelCC = window.ClassChoices.seleccionar;
+      window.ClassChoices.seleccionar = function (clave, valor) {
+        if (clave === 'periciaAcademico' && valor) {
+          aplicarHabilidadEnPJ(valor, 'pericia');
+        }
+        return origSelCC.call(this, clave, valor);
+      };
+      window.ClassChoices._poWrapped = true;
+    }
+
+    if (window.FeatOps && typeof window.FeatOps.setSimple === 'function' && !window.FeatOps._poWrapped) {
+      const origSetFO = window.FeatOps.setSimple;
+      window.FeatOps.setSimple = function (campo, valor) {
+        if ((campo === 'menteAgudaHab' || campo === 'observadorHab') && valor) {
+          aplicarHabilidadEnPJ(valor, 'subir');
+        }
+        return origSetFO.call(this, campo, valor);
+      };
+      window.FeatOps._poWrapped = true;
+    }
+  }
+
+  window.PolishOps = {
+    toggleInnate: function (key) {
+      asegurarEstadoPO();
+      if (typeof pj === 'undefined' || !pj) return;
+      pj.especieUsos[key] = !pj.especieUsos[key];
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      renderEspecieInteractiva(calc);
+    },
+    aplicarTrasfondo: aplicarEquipoTrasfondo,
+    refrescar: function () {
+      engancharAutoPericias();
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      ejecutarTodoPolish(calc);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const btnLargo = document.getElementById('btn-descanso-largo');
+    if (btnLargo) {
+      btnLargo.addEventListener('click', function () {
+        if (typeof pj !== 'undefined' && pj) pj.especieUsos = {};
+        setTimeout(() => window.PolishOps.refrescar(), 120);
+      });
+    }
+    window.addEventListener('beforeprint', renderAnexoImpresion);
+    setTimeout(() => window.PolishOps.refrescar(), 1050);
+  });
+})();
+</script>
+<script>
+
+
+(function () {
+  'use strict';
+
+  const LIMITES_ZONA = {
+    nervioso: { label: 'Sist. Nervioso', max: 1 },
+    sup:      { label: 'Ext. Superiores', max: 2 },
+    inf:      { label: 'Ext. Inferiores', max: 1 },
+    torso:    { label: 'Torso / Sensorial', max: 2 }
+  };
+
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function getNivelTot(calc) {
+    if (calc && typeof calc.nivelTotal === 'number') return calc.nivelTotal;
+    return Math.max(1, Number((document.getElementById('inp-nivel') || {}).value) || 1);
+  }
+
+  function maxResonanciaPorNivel(niv) {
+    if (niv >= 17) return 3;
+    if (niv >= 11) return 2;
+    if (niv >= 5) return 1;
+    return 0;
+  }
+
+  function asegurarCamposLore() {
+    if (typeof pj === 'undefined' || !pj) return { resonanciaPersonal: 0, kitPartyAplicado: false };
+    if (typeof pj.resonanciaPersonal !== 'number' || isNaN(pj.resonanciaPersonal)) pj.resonanciaPersonal = 0;
+    if (typeof pj.kitPartyAplicado !== 'boolean') pj.kitPartyAplicado = false;
+    return pj;
+  }
+
+   
+  if (typeof calcularTodo === 'function') {
+    const _origCalc_KL = calcularTodo;
+    calcularTodo = function () {
+      const calc = _origCalc_KL();
+      const cur = asegurarCamposLore();
+      const tope = maxResonanciaPorNivel(getNivelTot(calc));
+      const bono = Math.max(0, Math.min(tope, Math.round(Number(cur.resonanciaPersonal || 0))));
+      calc.resonanciaPersonal = bono;
+      calc.resonanciaPersonalMax = tope;
+
+      if (bono > 0) {
+        if (typeof calc.prMax === 'number') calc.prMax += bono;
+        if (typeof calc.prDisp === 'number') calc.prDisp += bono;
+        if (typeof calc.prActual === 'number') calc.prActual += bono;
+        if (calc.kaestra && typeof calc.kaestra.prMax === 'number') calc.kaestra.prMax += bono;
+      }
+      return calc;
+    };
+  }
+
+  function renderResonanciaYRango(calc) {
+    const boxPasivos = document.getElementById('box-pasivos-nucleo');
+    if (!boxPasivos || !boxPasivos.parentNode) return;
+
+    const cur = asegurarCamposLore();
+    const niv = getNivelTot(calc);
+    const tope = maxResonanciaPorNivel(niv);
+    const actual = Math.max(0, Math.min(tope, Math.round(Number(cur.resonanciaPersonal || 0))));
+    const ppc = Number((document.getElementById('inp-ppc') || {}).value || cur.ppc || 0);
+
+    
+    let rangoTxt = 'Recluta / Agente de Patrulla · 45 po/mes · Grado I (Licencia Binúcleo en Nv. 2 con aval)';
+    let rangoColor = 'var(--accent-seel)';
+    if (ppc >= 50) {
+      rangoTxt = 'Campeón del Bloque · 1.500 po/mes · Grado IV Imperial y Prótesis Maestras';
+      rangoColor = 'var(--accent-brass)';
+    } else if (ppc >= 25) {
+      rangoTxt = 'Comandante de Escuadrón · 500 po/mes · Grado III' + (ppc >= 35 ? ' (Actualización GRATIS 35+ PPC)' : ' (Gratis a 35 PPC)');
+      rangoColor = 'var(--accent-termis)';
+    } else if (ppc >= 10) {
+      rangoTxt = 'Oficial Táctico · 150 po/mes · Grado II' + (ppc >= 15 ? ' (Actualización GRATIS 15+ PPC)' : ' (Gratis a 15 PPC)') + ' · 50 % subv. Prótesis Táctica';
+      rangoColor = 'var(--accent-termis)';
+    }
+
+    let box = document.getElementById('ka-lore-res-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ka-lore-res-box';
+      box.className = 'feature-block';
+      box.style.cssText = 'border-left-color:var(--accent-brass);margin-top:8px;';
+      boxPasivos.parentNode.insertBefore(box, boxPasivos);
+    }
+
+    let botonesRes = '';
+    for (let i = 0; i <= 3; i++) {
+      const bloq = i > tope;
+      const act = i === actual;
+      const reqNiv = i === 1 ? 'Nv.5' : (i === 2 ? 'Nv.11' : (i === 3 ? 'Nv.17' : 'Base'));
+      botonesRes +=
+        '<button type="button" class="btn-sm ' + (act ? 'btn-primary' : '') + '" ' + (bloq ? 'disabled' : '') +
+        ' onclick="window.KaestraLore.setResonancia(' + i + ')" title="Sincronización Sináptica (' + reqNiv + ')">' +
+        (i === 0 ? '0' : '+' + i + ' PR (' + reqNiv + ')') + '</button>';
+    }
+
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">' +
+        '<strong style="font-size:0.82rem;color:var(--accent-brass);">✨ Resonancia Personal (Sincronización Sináptica · 3 días)</strong>' +
+        '<span class="badge badge-termis">+' + actual + ' / +' + tope + ' PR</span>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">' + botonesRes + '</div>' +
+      '<div style="font-size:0.75rem;padding-top:6px;border-top:1px dashed var(--border-subtle);">' +
+        '<strong style="color:' + rangoColor + ';">🎖 Escalafón PARTY (' + ppc + ' PPC):</strong> ' + esc(rangoTxt) +
+      '</div>';
+  }
+
+   
+  function obtenerProtesisInstaladas() {
+    if (typeof pj === 'undefined' || !pj || !Array.isArray(pj.protesis)) return [];
+    const dbNuc = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Nucleos_Kaestra)) ? DB.Nucleos_Kaestra : [];
+    return pj.protesis.map(item => {
+      const id = typeof item === 'string' ? item : (item.id || item.ID || '');
+      return dbNuc.find(n => n.ID === id || norm(n.Nombre) === norm(id)) || null;
+    }).filter(Boolean);
+  }
+
+  function renderMapaAnatomicoYSintonizacion(calc) {
+    const boxCtb = document.getElementById('box-alertas-ctb');
+    if (!boxCtb) return;
+
+    const instaladas = obtenerProtesisInstaladas();
+    const conteo = { nervioso: [], sup: [], inf: [], torso: [], flex: [] };
+    let ctbCalc = 0;
+    let cantConCTB = 0;
+
+    instaladas.forEach(p => {
+      const z = norm(p.Zona_O_Ranuras || '');
+      const coste = Number(p.Coste_CTB || 0);
+      ctbCalc += coste;
+      if (coste > 0) cantConCTB++;
+
+      if (z.indexOf('nervioso') !== -1) conteo.nervioso.push(p.Nombre);
+      else if (z.indexOf('superior o inferior') !== -1) conteo.flex.push(p.Nombre);
+      else if (z.indexOf('superior') !== -1) conteo.sup.push(p.Nombre);
+      else if (z.indexOf('inferior') !== -1) conteo.inf.push(p.Nombre);
+      else if (z.indexOf('torso') !== -1 || z.indexOf('sensorial') !== -1) conteo.torso.push(p.Nombre);
+    });
+
+    const bc = (calc && typeof calc.bc === 'number') ? calc.bc : (Math.ceil(getNivelTot(calc) / 4) + 1);
+    const modCon = (calc && calc.mods && typeof calc.mods.CON === 'number') ? calc.mods.CON : 0;
+    const ctbMax = (calc && typeof calc.ctbMax === 'number') ? calc.ctbMax : Math.max(2, modCon + bc);
+    const ctbUsado = (calc && typeof calc.ctbUsado === 'number') ? calc.ctbUsado : ctbCalc;
+    const ctbLibre = ctbMax - ctbUsado;
+
+    const excesos = [];
+    const chips = Object.keys(LIMITES_ZONA).map(k => {
+      const lim = LIMITES_ZONA[k];
+      const n = conteo[k].length;
+      const over = n > lim.max;
+      if (over) {
+        excesos.push('<strong>' + lim.label + ':</strong> tienes ' + n + '/' + lim.max + ' implantes (' + conteo[k].join(', ') + ').');
+      }
+      const cls = over ? 'badge-danger' : (n > 0 ? 'badge-seel' : '');
+      return '<span class="badge ' + cls + '" title="' + esc(conteo[k].join(' · ') || 'Sin implantes') + '">' +
+        lim.label + ': ' + n + '/' + lim.max + '</span>';
+    });
+
+    
+    let sintHtml = '';
+    if (cantConCTB === 0) {
+      sintHtml = '<span class="badge badge-termis">Sintonización Prótesis: 0 espacios (solo civiles/sin implantes tácticos)</span>';
+    } else if (ctbLibre >= 1) {
+      sintHtml = '<span class="badge badge-termis">✓ Sintonización Gratuita: ' + ctbLibre + ' CTB libre — tus ' + cantConCTB + ' prótesis NO gastan Sintonización</span>';
+    } else {
+      sintHtml = '<span class="badge badge-danger">⚠ CTB al límite (' + ctbLibre + ' libre): tus ' + cantConCTB + ' prótesis consumen espacio de Sintonización (máx. 3 con Núcleos)</span>';
+    }
+
+    let box = document.getElementById('ka-lore-anat-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ka-lore-anat-box';
+      box.style.cssText = 'margin:6px 0 8px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--bg-input);border:1px solid var(--border-subtle);font-size:0.76rem;';
+      boxCtb.appendChild(box);
+    }
+
+    box.innerHTML =
+      '<div style="font-weight:700;color:var(--accent-brass);margin-bottom:5px;">🦾 Compatibilidad Anatómica y Sintonización (Lore Kaestra)</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">' + chips.join('') + '</div>' +
+      '<div>' + sintHtml + '</div>' +
+      (excesos.length > 0
+        ? '<div class="alert alert-danger" style="margin-top:6px;margin-bottom:0;font-size:0.76rem;">⚠️ <strong>Límite Anatómico Excedido:</strong><br>' + excesos.join('<br>') + '</div>'
+        : '');
+  }
+
+   
+  function renderBotonKitParty() {
+    const cur = asegurarCamposLore();
+    const bgActions = document.getElementById('po-bg-actions');
+    const txtNotasK = document.getElementById('txt-notas-campana');
+
+    
+    if (bgActions && !document.getElementById('btn-ka-kit-party-2')) {
+      const btn = document.createElement('button');
+      btn.id = 'btn-ka-kit-party-2';
+      btn.type = 'button';
+      btn.className = 'btn-sm btn-primary';
+      btn.textContent = cur.kitPartyAplicado ? '✓ Kit Recluta PARTY cargado' : '🛡️ Cargar Kit Recluta PARTY (Nv. 1)';
+      btn.addEventListener('click', cargarKitReclutaParty);
+      bgActions.appendChild(btn);
+    } else if (document.getElementById('btn-ka-kit-party-2')) {
+      document.getElementById('btn-ka-kit-party-2').textContent = cur.kitPartyAplicado
+        ? '✓ Kit Recluta PARTY cargado' : '🛡️ Cargar Kit Recluta PARTY (Nv. 1)';
+    }
+
+    
+    if (txtNotasK && txtNotasK.parentNode && !document.getElementById('btn-ka-kit-party-5')) {
+      const bar = document.createElement('div');
+      bar.style.cssText = 'margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
+      bar.innerHTML =
+        '<button id="btn-ka-kit-party-5" type="button" class="btn-sm btn-primary">🛡️ Cargar Kit Reglamentario Recluta PARTY (Nv. 1)</button>' +
+        '<span style="font-size:0.75rem;color:var(--text-muted);">Incluye Insignia Cronográfica, Uniforme (+1 salv. relámpago), Linterna de Seel, Esposas Inhibidoras, Silbato/Bengala y +3 Viales de Termis.</span>';
+      txtNotasK.parentNode.insertBefore(bar, txtNotasK.previousElementSibling || txtNotasK);
+      document.getElementById('btn-ka-kit-party-5').addEventListener('click', cargarKitReclutaParty);
+    }
+  }
+
+  function cargarKitReclutaParty() {
+    if (typeof pj === 'undefined' || !pj) return;
+    asegurarCamposLore();
+    if (!confirm('¿Cargar el Kit Reglamentario de Recluta PARTY (Nivel 1) en tu Mochila Clicable y suministros de Termis?')) return;
+
+    if (!Array.isArray(pj.mochila)) pj.mochila = [];
+    const kitItems = [
+      {
+        id: 'KIT_PARTY_INSIG', nombre: 'Insignia Cronográfica de Servicio PARTY', categoria: 'Equipo', cantidad: 1, peso: 0.1,
+        efecto: 'Credencial legal infalsificable, llave telegráfica policial y baliza de socorro (radio 5 km).'
+      },
+      {
+        id: 'KIT_PARTY_UNIF', nombre: 'Uniforme Táctico Belle Époque', categoria: 'Equipo', cantidad: 1, peso: 3,
+        efecto: 'Forro aislante (+1 a salvaciones contra daño de relámpago) y 2 estuches blindados de plomo/cuarzo para núcleos.'
+      },
+      {
+        id: 'KIT_PARTY_LINT', nombre: 'Linterna de Arco de Seel', categoria: 'Equipo', cantidad: 1, peso: 1,
+        efecto: 'Luz brillante regulable sin humo ni llama (cono de 18 m o radio de 9 m).'
+      },
+      {
+        id: 'KIT_PARTY_ESPO', nombre: 'Esposas Inhibidoras de Acero-Etérico', categoria: 'Equipo', cantidad: 1, peso: 2,
+        efecto: 'CA 18, 20 PG, FUE CD 20 para romper; bloquean el flujo energético de brazaletes canalizadores.'
+      },
+      {
+        id: 'KIT_PARTY_BENG', nombre: 'Silbato Ultrasónico y Bengala Luminosa', categoria: 'Consumible', cantidad: 1, peso: 0.5,
+        efecto: 'Señal acústica táctica y bengala visible a 3 km de noche.'
+      }
+    ];
+
+    let nuevos = 0;
+    kitItems.forEach(it => {
+      const ya = pj.mochila.find(x => norm(x.nombre) === norm(it.nombre));
+      if (!ya) {
+        pj.mochila.push(Object.assign({}, it));
+        nuevos++;
+      }
+    });
+
+    
+    pj.vialesTermis = Number(pj.vialesTermis || 0) + 3;
+    if (document.getElementById('inp-viales-termis')) document.getElementById('inp-viales-termis').value = pj.vialesTermis;
+
+    
+    const selB = document.getElementById('sel-brazalete');
+    if (selB && !selB.value) {
+      selB.value = 'BRA_MONO_STD';
+      selB.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const selN1 = document.getElementById('sel-nucleo1');
+    if (selN1 && !selN1.value) {
+      selN1.value = 'NUC_GRADO_1';
+      selN1.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    pj.kitPartyAplicado = true;
+    if (window.InventoryOps && typeof window.InventoryOps.refrescar === 'function') window.InventoryOps.refrescar();
+    if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    if (typeof showToast === 'function') {
+      showToast('🛡️ Kit Recluta PARTY cargado: +' + nuevos + ' equipo(s) reglamentarios y +3 Viales de Termis.');
+    }
+  }
+
+   
+  function renderTodoKaestraLore(calc) {
+    try { renderResonanciaYRango(calc); } catch (e) {}
+    try { renderMapaAnatomicoYSintonizacion(calc); } catch (e) {}
+    try { renderBotonKitParty(); } catch (e) {}
+  }
+
+  if (typeof crearEstadoInicial === 'function') {
+    const _origCrear_KL = crearEstadoInicial;
+    crearEstadoInicial = function () {
+      const base = _origCrear_KL();
+      base.resonanciaPersonal = 0;
+      base.kitPartyAplicado = false;
+      return base;
+    };
+  }
+
+  if (typeof normalizarPJ === 'function') {
+    const _origNorm_KL = normalizarPJ;
+    normalizarPJ = function (raw) {
+      const merged = _origNorm_KL(raw);
+      merged.resonanciaPersonal = Number(merged.resonanciaPersonal || 0);
+      merged.kitPartyAplicado = Boolean(merged.kitPartyAplicado);
+      return merged;
+    };
+  }
+
+  if (typeof recalcularYRenderizar === 'function') {
+    const _origRecalc_KL = recalcularYRenderizar;
+    recalcularYRenderizar = function (resetPGSiSube) {
+      _origRecalc_KL(resetPGSiSube);
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      renderTodoKaestraLore(calc);
+    };
+  }
+
+  window.KaestraLore = {
+    setResonancia: function (val) {
+      const cur = asegurarCamposLore();
+      const tope = maxResonanciaPorNivel(getNivelTot(null));
+      cur.resonanciaPersonal = Math.max(0, Math.min(tope, Number(val) || 0));
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+      if (typeof showToast === 'function') {
+        showToast('✨ Resonancia Personal ajustada a +' + cur.resonanciaPersonal + ' PR.');
+      }
+    },
+    cargarKitParty: cargarKitReclutaParty,
+    refrescar: function () {
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      renderTodoKaestraLore(calc);
+    }
+  };
+
+  setTimeout(() => window.KaestraLore.refrescar(), 1150);
 })();
 </script></body>
 </html>
