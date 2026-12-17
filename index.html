@@ -2425,6 +2425,73 @@
     border-color: var(--accent-brass);
     color: var(--accent-brass);
   }
+   
+  .fo-panel {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    border: 1px solid var(--border-brass);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fo-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--accent-brass);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    font-size: 0.8rem;
+  }
+  .fo-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .fo-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .fo-chip {
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .fo-chip:hover { border-color: var(--accent-seel); color: var(--text-main); }
+  .fo-chip.active {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: var(--accent-termis);
+    color: var(--accent-termis);
+  }
+  .fo-craft-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .fo-craft-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.78rem;
+  }
+  .fo-craft-btn:hover { border-color: var(--accent-brass); }
 </style>  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0e131a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -8920,6 +8987,11 @@ function calcularPrecioItemWO(item, pais, calc) {
     }
   }
 
+  if (window.FeatOps && window.FeatOps.tieneFabricante(calc) && window.FeatOps.esItemNoMagico(item) && baseAsark > 0) {
+    mult *= 0.8;
+    motivo = (motivo === 'Estándar') ? 'Fabricante (-20 %)' : (motivo + ' · -20 % Fabricante');
+    etiquetaCls = 'badge-termis';
+  }
   const precioAsark = Math.round(baseAsark * mult * 100) / 100;
   const precioLocal = Math.round(precioAsark * tasa * 100) / 100;
   return { precioAsark, precioLocal, divisa, motivo, etiquetaCls, esLocal };
@@ -14251,13 +14323,22 @@ document.addEventListener('DOMContentLoaded', () => {
     return Math.ceil(nivTot / 4) + 1;
   }
 
-  function tieneDote(regex) {
-    const cur = (typeof pj !== 'undefined' && pj) ? pj : {};
-    const lista = Array.isArray(cur.dotes) ? cur.dotes : [];
-    const blobDotes = lista.map(d => typeof d === 'string' ? d : JSON.stringify(d)).join(' ');
+  function obtenerTodasDotesActivas(calc) {
+    if (calc && Array.isArray(calc.todasDotes)) return calc.todasDotes;
+    try {
+      if (typeof calcularTodo === 'function') {
+        const c = calcularTodo();
+        if (c && Array.isArray(c.todasDotes)) return c.todasDotes;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function tieneDote(regex, calc) {
+    const lista = obtenerTodasDotesActivas(calc);
+    const blob = lista.map(d => (d.ID || '') + ' ' + (d.Nombre || '')).join(' ');
     const boxDotes = document.getElementById('box-dotes-lista');
-    const txt = normTxt(blobDotes + ' ' + (boxDotes ? boxDotes.textContent : ''));
-    return regex.test(txt);
+    return regex.test(normTxt(blob + ' ' + (boxDotes ? boxDotes.textContent : '')));
   }
 
   
@@ -14518,7 +14599,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   
 
-  function calcularPendientesNivel(clases, ec) {
+  function calcularPendientesNivel(clases, ec, calc) {
     const pendientes = [];
     const cur = (typeof pj !== 'undefined' && pj) ? pj : {};
 
@@ -14533,28 +14614,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     
+    const dotesActivas = obtenerTodasDotesActivas(calc);
+    let cantEstilos = 0;
+    let cantGenEpicas = 0;
+    let cantOrigen = 0;
+
+    dotesActivas.forEach(d => {
+      const id = String(d.ID || '');
+      const cat = normTxt(d.Categoria || '');
+      if (cat.indexOf('estilo') !== -1 || /^DOT_EST_/.test(id)) cantEstilos++;
+      else if (cat.indexOf('origen') !== -1 || /^DOT_ORI_/.test(id)) cantOrigen++;
+      else cantGenEpicas++;
+    });
+
+    
     let hitosASI = 0;
     clases.forEach(c => {
       const hitos = /guerrero/.test(c.claseNorm)
         ? [4, 6, 8, 12, 14, 16, 19]
         : (/picaro/.test(c.claseNorm) ? [4, 8, 10, 12, 16, 19] : [4, 8, 12, 16, 19]);
       hitos.forEach(h => { if (c.nivel >= h) hitosASI++; });
-    });
-
-    
-    const dotesLista = Array.isArray(cur.dotes) ? cur.dotes : [];
-    const dbDotes = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Dotes)) ? DB.Dotes : [];
-    let cantEstilos = 0;
-    let cantGenEpicas = 0;
-    let cantOrigen = 0;
-
-    dotesLista.forEach(d => {
-      const id = typeof d === 'string' ? d : (d.id || d.ID || '');
-      const ref = dbDotes.find(x => x.ID === id || x.Nombre === id);
-      const cat = normTxt(ref ? ref.Categoria : '');
-      if (cat.indexOf('estilo') !== -1 || /^DOT_EST_/.test(id)) cantEstilos++;
-      else if (cat.indexOf('origen') !== -1 || /^DOT_ORI_/.test(id)) cantOrigen++;
-      else cantGenEpicas++;
     });
 
     if (hitosASI > cantGenEpicas) {
@@ -14566,7 +14645,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     
     const selEsp = document.getElementById('sel-especie');
-    const esHumano = selEsp && /humano/i.test(selEsp.options[selEsp.selectedIndex]?.text || '');
+    const esHumano = selEsp && selEsp.selectedIndex >= 0 && /humano/i.test(selEsp.options[selEsp.selectedIndex].text || '');
     if (esHumano && cantOrigen < 2) {
       pendientes.push({
         texto: 'Rasgo Versátil (Humano): puedes añadir tu 2.ª Dote de Origen (llevas ' + cantOrigen + '/2).',
@@ -14597,8 +14676,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const nExp = nivelDe(clases, /explorador/);
     if (nExp >= 1) periciasEsperadas += (nExp >= 9 ? 3 : 1);
     if (nivelDe(clases, /mago/) >= 2) periciasEsperadas += 1;
+    if (tieneDote(/experto en habilidades|DOT_GEN_EHAB/, calc)) periciasEsperadas += 1;
+    if (tieneDote(/don de la habilidad|DOT_EPI_HABI/, calc)) periciasEsperadas += 1;
 
-    
     let periciasMarcadas = 0;
     const habObj = cur.habilidades || cur.skills || {};
     Object.keys(habObj).forEach(k => { if (Number(habObj[k]) >= 2) periciasMarcadas++; });
@@ -14609,7 +14689,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (periciasEsperadas > periciasMarcadas) {
       pendientes.push({
-        texto: 'Pericias (★): tu clase otorga ' + periciasEsperadas + ' Pericia(s) (tienes ' + periciasMarcadas + ' marcada(s); haz clic hasta ver ★ en Habilidades).',
+        texto: 'Pericias (★): te corresponden ' + periciasEsperadas + ' Pericia(s) (tienes ' + periciasMarcadas + ' marcada(s); haz clic hasta ver ★ en Habilidades).',
         tab: 'tab-origen', btn: 'Marcar en Habilidades'
       });
     }
@@ -15038,7 +15118,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const clases = obtenerInfoClases();
     const bloques = construirBloquesEleccion(clases, calc);
     const prof = calcularPerfilCompetencias(clases, ec);
-    const pendientes = calcularPendientesNivel(clases, ec);
+    const pendientes = calcularPendientesNivel(clases, ec, calc);
 
     
     const boxRasgos = document.getElementById('box-rasgos-clase');
@@ -15183,6 +15263,730 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     iniciarCC();
   }
+})();
+</script>  <script>
+
+
+(function () {
+  'use strict';
+
+  
+  const TABLA_FABRICACION_RAPIDA = {
+    'Herramientas de albañil': ['Polipasto'],
+    'Herramientas de alfarero': ['Jarro', 'Lámpara'],
+    'Herramientas de carpintero': ['Antorcha', 'Escalera'],
+    'Herramientas de curtidor': ['Bolsa', 'Estuche'],
+    'Herramientas de ebanista': ['Bastón', 'Garrote', 'Garrote grande'],
+    'Herramientas de herrero': ['Abrojos', 'Bolas de metal', 'Cubo', 'Garfio de escalada', 'Olla de hierro'],
+    'Herramientas de manitas': ['Campana', 'Pala', 'Yesca'],
+    'Herramientas de tejedor': ['Cesta', 'Cuerda', 'Red', 'Tienda']
+  };
+
+  const INSTRUMENTOS_MUSICALES = [
+    'Chirimía', 'Cuerno', 'Dulcémele', 'Flauta', 'Flauta de pan',
+    'Gaita', 'Laúd', 'Lira', 'Tambor', 'Viola'
+  ];
+
+  const HERRAMIENTAS_GENERALES = Object.keys(TABLA_FABRICACION_RAPIDA).concat([
+    'Herramientas de cartógrafo', 'Herramientas de joyero', 'Herramientas de soplador de vidrio',
+    'Herramientas de zapatero', 'Suministros de alquimista', 'Suministros de calígrafo',
+    'Herramientas de ladrón', 'Herramientas de navegante', 'Útiles de envenenador',
+    'Útiles de herboristería', 'Kit de disfraz', 'Kit de falsificación', 'Vehículos'
+  ]);
+
+  const ELEMENTOS_ADEPTO = ['Ácido', 'Frío', 'Fuego', 'Relámpago', 'Trueno'];
+  const TIPOS_DANO_EPICO = ['Ácido', 'Frío', 'Fuego', 'Fuerza', 'Relámpago', 'Necrótico', 'Psíquico', 'Radiante', 'Trueno', 'Veneno'];
+
+  function crearConfigDotesDefecto() {
+    return {
+      fabricanteHerramientas: [],    
+      objetoFabricadoActual: '',     
+      musicoInstrumentos: [],        
+      habilidosoExtra: [],           
+      suerteGastados: 0,             
+      iniciadoMagia: {},             
+      adeptoElemento: '',            
+      ritualConjuros: [],            
+      ritualRapidoUsado: false,
+      liderAptitud: 'CAR',           
+      liderUsado: false,
+      telepaticoUsado: false,
+      hadasConjuro: '',
+      hadasPasoUsado: false,
+      hadasNv1Usado: false,
+      sombrasConjuro: '',
+      sombrasInvUsado: false,
+      sombrasNv1Usado: false,
+      menteAgudaHab: '',
+      observadorHab: '',
+      epicoEnergia: [],              
+      epicoRecupDadosGastados: 0,    
+      epicoUltimoAlientoUsado: false,
+      epicoDestinoUsado: false
+    };
+  }
+
+  function asegurarConfigDotes() {
+    if (typeof pj === 'undefined' || !pj) return crearConfigDotesDefecto();
+    if (!pj.dotesConfig || typeof pj.dotesConfig !== 'object') {
+      pj.dotesConfig = crearConfigDotesDefecto();
+    } else {
+      pj.dotesConfig = Object.assign(crearConfigDotesDefecto(), pj.dotesConfig);
+      if (!Array.isArray(pj.dotesConfig.fabricanteHerramientas)) pj.dotesConfig.fabricanteHerramientas = [];
+      if (!Array.isArray(pj.dotesConfig.musicoInstrumentos)) pj.dotesConfig.musicoInstrumentos = [];
+      if (!Array.isArray(pj.dotesConfig.habilidosoExtra)) pj.dotesConfig.habilidosoExtra = [];
+      if (!Array.isArray(pj.dotesConfig.ritualConjuros)) pj.dotesConfig.ritualConjuros = [];
+      if (!Array.isArray(pj.dotesConfig.epicoEnergia)) pj.dotesConfig.epicoEnergia = [];
+      if (!pj.dotesConfig.iniciadoMagia || typeof pj.dotesConfig.iniciadoMagia !== 'object') pj.dotesConfig.iniciadoMagia = {};
+    }
+    return pj.dotesConfig;
+  }
+
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function getDotesActivas(calc) {
+    if (calc && Array.isArray(calc.todasDotes)) return calc.todasDotes;
+    try {
+      if (typeof calcularTodo === 'function') {
+        const c = calcularTodo();
+        if (c && Array.isArray(c.todasDotes)) return c.todasDotes;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function poseeDote(dotes, idExacto, regexNombre) {
+    return dotes.some(d => String(d.ID || '') === idExacto || (regexNombre && regexNombre.test(norm(d.Nombre || ''))));
+  }
+
+  function filtrarConjurosDB(nivelExacto, regexClase, regexEscuela, soloRitual) {
+    const lista = (typeof DB !== 'undefined' && DB && Array.isArray(DB.Conjuros)) ? DB.Conjuros : [];
+    return lista.filter(c => {
+      if (Number(c.Nivel) !== Number(nivelExacto)) return false;
+      if (regexClase && !regexClase.test(norm(c.Clases || ''))) return false;
+      if (regexEscuela && !regexEscuela.test(norm(c.Escuela || ''))) return false;
+      if (soloRitual) {
+        const blob = norm((c.Ritual || '') + ' ' + (c.Tiempo || '') + ' ' + (c.Especial || '') + ' ' + (c.Descripcion || ''));
+        if (blob.indexOf('ritual') === -1 && String(c.Ritual || '').toUpperCase() !== 'SI') return false;
+      }
+      return true;
+    }).map(c => c.Nombre).sort();
+  }
+
+  
+
+  function asegurarModalFabricante() {
+    if (document.getElementById('modal-fo-fabricante')) return;
+    const div = document.createElement('div');
+    div.id = 'modal-fo-fabricante';
+    div.className = 'sr-backdrop';
+    div.setAttribute('role', 'dialog');
+    div.setAttribute('aria-modal', 'true');
+    div.innerHTML =
+      '<div class="sr-modal" style="width:580px;">' +
+        '<div class="sr-header">' +
+          '<span class="sr-title">🔨 Fabricante — Fabricación Rápida (Tras Descanso Largo)</span>' +
+          '<button type="button" class="btn-sm" onclick="window.FeatOps.cerrarModalFabricar()">✕</button>' +
+        '</div>' +
+        '<div class="sr-body">' +
+          '<div id="fo-fab-modal-info" class="alert alert-info" style="margin-bottom:0;font-size:0.81rem;"></div>' +
+          '<div id="fo-fab-modal-opciones"></div>' +
+        '</div>' +
+        '<div class="sr-footer">' +
+          '<span style="font-size:0.74rem;color:var(--text-muted);">El objeto dura hasta tu próximo Descanso Largo, momento en que se deshace.</span>' +
+          '<button type="button" onclick="window.FeatOps.cerrarModalFabricar()">Omitir por ahora</button>' +
+        '</div>' +
+      '</div>';
+    div.addEventListener('click', e => { if (e.target === div) window.FeatOps.cerrarModalFabricar(); });
+    document.body.appendChild(div);
+  }
+
+  function abrirModalFabricar() {
+    asegurarModalFabricante();
+    const cfg = asegurarConfigDotes();
+    const modal = document.getElementById('modal-fo-fabricante');
+    const info = document.getElementById('fo-fab-modal-info');
+    const box = document.getElementById('fo-fab-modal-opciones');
+    if (!modal || !box) return;
+
+    const herramientas = cfg.fabricanteHerramientas;
+    if (herramientas.length === 0) {
+      info.innerHTML = 'Primero elige tus <strong>3 herramientas de artesano</strong> en la tarjeta de <strong>Fabricante (Pestaña 4)</strong> para desbloquear tu lista de objetos fabricables.';
+      box.innerHTML = '<button type="button" class="btn-primary" onclick="window.FeatOps.cerrarModalFabricar();window.ClassChoices&&window.ClassChoices.irATab(\'tab-rasgos\')">Ir a Elegir Herramientas</button>';
+    } else {
+      info.innerHTML = 'Elige <strong>1 objeto básico</strong> que fabricas con tus herramientas de artesano competentes. Se añadirá automáticamente a tu Mochila Clicable (Pestaña 2).';
+      let botones = '';
+      herramientas.forEach(herr => {
+        const items = TABLA_FABRICACION_RAPIDA[herr] || [];
+        items.forEach(item => {
+          botones +=
+            '<button type="button" class="fo-craft-btn" onclick="window.FeatOps.fabricarObjeto(\'' + escAttr(item) + '\',\'' + escAttr(herr) + '\')">' +
+              '<strong style="color:var(--accent-brass);display:block;">🔨 ' + escHtml(item) + '</strong>' +
+              '<span style="font-size:0.71rem;color:var(--text-muted);">' + escHtml(herr) + '</span>' +
+            '</button>';
+        });
+      });
+      box.innerHTML = '<div class="fo-craft-grid">' + botones + '</div>';
+    }
+    modal.classList.add('open');
+  }
+
+  function fabricarObjetoRapido(nombreObjeto, herramienta) {
+    const cfg = asegurarConfigDotes();
+    
+    if (typeof pj !== 'undefined' && pj) {
+      if (!Array.isArray(pj.mochila)) pj.mochila = [];
+      pj.mochila = pj.mochila.filter(it => !it.fabricacionRapida);
+      pj.mochila.unshift({
+        id: 'FAB_' + Date.now(),
+        nombre: nombreObjeto + ' (Fabricación rápida)',
+        categoria: 'Equipo',
+        cantidad: 1,
+        peso: 2,
+        fabricacionRapida: true,
+        efecto: 'Fabricado gratis con ' + herramienta + '. Se deshace al finalizar tu próximo Descanso Largo.'
+      });
+    }
+    cfg.objetoFabricadoActual = nombreObjeto;
+    window.FeatOps.cerrarModalFabricar();
+    if (window.InventoryOps && typeof window.InventoryOps.refrescar === 'function') {
+      window.InventoryOps.refrescar();
+    }
+    if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    if (typeof showToast === 'function') {
+      showToast('🔨 Fabricado: ' + nombreObjeto + ' (añadido a tu Mochila hasta el próximo Descanso Largo).');
+    }
+  }
+
+  
+
+  function renderSelectConjuro(opciones, valorActual, onchangeJs, placeholder) {
+    return '<select style="max-width:210px;font-size:0.76rem;padding:4px 6px;" onchange="' + onchangeJs + '">' +
+      '<option value="">' + escHtml(placeholder) + '</option>' +
+      opciones.map(nom => '<option value="' + escAttr(nom) + '" ' + (nom === valorActual ? 'selected' : '') + '>' + escHtml(nom) + '</option>').join('') +
+    '</select>';
+  }
+
+  function renderPanelDotes(calc) {
+    const boxDotes = document.getElementById('box-dotes-lista');
+    if (!boxDotes) return;
+
+    const dotes = getDotesActivas(calc);
+    const cfg = asegurarConfigDotes();
+    const bc = (calc && calc.bc) || 2;
+    const nivelTot = (calc && calc.nivelTotal) || Number((document.getElementById('inp-nivel') || {}).value) || 1;
+    const mods = (calc && calc.mods) || { INT: 0, SAB: 0, CAR: 0 };
+
+    const tarjetas = [];
+
+    
+    if (poseeDote(dotes, 'DOT_ORI_FABR', /fabricante/)) {
+      const elegidas = cfg.fabricanteHerramientas;
+      const chips = Object.keys(TABLA_FABRICACION_RAPIDA).map(h => {
+        const act = elegidas.indexOf(h) !== -1;
+        const corto = h.replace('Herramientas de ', '');
+        const itemsTxt = TABLA_FABRICACION_RAPIDA[h].join(', ');
+        return '<button type="button" class="fo-chip ' + (act ? 'active' : '') + '" title="Permite fabricar: ' + escAttr(itemsTxt) +
+          '" onclick="window.FeatOps.toggleLista(\'fabricanteHerramientas\',\'' + escAttr(h) + '\',3)">' +
+          (act ? '✓ ' : '+ ') + escHtml(corto) + '</button>';
+      }).join('');
+
+      const listaCraft = elegidas.length > 0
+        ? elegidas.map(h => '<strong>' + escHtml(h.replace('Herramientas de ', '')) + ':</strong> ' + escHtml((TABLA_FABRICACION_RAPIDA[h] || []).join(', '))).join(' · ')
+        : '<em>Selecciona arriba hasta 3 herramientas para ver el equipo básico que puedes fabricar.</em>';
+
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head">' +
+            '<strong>🔨 Fabricante — Herramientas (' + elegidas.length + '/3) y Descuento -20 %</strong>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<span class="badge badge-termis">-20 % Tienda Activo</span>' +
+              '<button type="button" class="btn-sm btn-primary" onclick="window.FeatOps.abrirModalFabricar()">🔨 Fabricación Rápida</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="fo-chips">' + chips + '</div>' +
+          '<div style="margin-top:6px;font-size:0.75rem;color:var(--text-muted);"><strong>Equipo fabricable (1 tras Descanso Largo):</strong> ' + listaCraft + '</div>' +
+          (cfg.objetoFabricadoActual ? '<div style="margin-top:4px;font-size:0.75rem;color:var(--accent-termis);">✓ Objeto temporal activo: <strong>' + escHtml(cfg.objetoFabricadoActual) + '</strong> (en tu Mochila).</div>' : '') +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_ORI_AFOR', /afortunado/)) {
+      const disp = Math.max(0, bc - Number(cfg.suerteGastados || 0));
+      let pips = '';
+      for (let i = 0; i < bc; i++) {
+        const spent = i >= disp;
+        pips += '<div class="pip ' + (spent ? 'spent' : '') + '" onclick="window.FeatOps.toggleSuerte(' + i + ',' + bc + ')" title="Clic para gastar/recuperar Punto de Suerte"></div>';
+      }
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head"><strong>🍀 Afortunado — Puntos de Suerte (' + disp + ' / ' + bc + ')</strong><span class="badge badge-brass">Recarga: Descanso Largo</span></div>' +
+          '<div class="pip-row">' + pips + '</div>' +
+          '<div style="font-size:0.74rem;color:var(--text-muted);margin-top:4px;">Gasta 1 punto para darte Ventaja en un d20 o imponer Desventaja a un ataque contra ti.</div>' +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_ORI_MUSI', /musico/)) {
+      const eleg = cfg.musicoInstrumentos;
+      const chips = INSTRUMENTOS_MUSICALES.map(inst => {
+        const act = eleg.indexOf(inst) !== -1;
+        return '<button type="button" class="fo-chip ' + (act ? 'active' : '') +
+          '" onclick="window.FeatOps.toggleLista(\'musicoInstrumentos\',\'' + escAttr(inst) + '\',3)">' +
+          (act ? '✓ ' : '+ ') + escHtml(inst) + '</button>';
+      }).join('');
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head">' +
+            '<strong>🎵 Músico — Instrumentos (' + eleg.length + '/3)</strong>' +
+            '<button type="button" class="btn-sm btn-seel" onclick="showToast(\'🎵 Canción Alentadora: hasta ' + bc + ' aliados obtienen Inspiración Heroica.\')">🎵 Canción Alentadora (' + bc + ' aliados)</button>' +
+          '</div>' +
+          '<div class="fo-chips">' + chips + '</div>' +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_ORI_HABI', /habilidoso/)) {
+      const eleg = cfg.habilidosoExtra;
+      const chips = HERRAMIENTAS_GENERALES.map(h => {
+        const act = eleg.indexOf(h) !== -1;
+        return '<button type="button" class="fo-chip ' + (act ? 'active' : '') +
+          '" onclick="window.FeatOps.toggleLista(\'habilidosoExtra\',\'' + escAttr(h) + '\',3)">' +
+          (act ? '✓ ' : '+ ') + escHtml(h.replace('Herramientas de ', '')) + '</button>';
+      }).join('');
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head"><strong>🎯 Habilidoso — 3 Habilidades o Herramientas Extra</strong><span class="badge badge-seel">Marca habilidades en Pestaña 1</span></div>' +
+          '<div style="font-size:0.74rem;color:var(--text-muted);">Si prefieres herramientas en lugar de alguna de las 3 habilidades, márcalas aquí (' + eleg.length + '/3):</div>' +
+          '<div class="fo-chips">' + chips + '</div>' +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_ORI_SANA', /sanador/)) {
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head">' +
+            '<strong>⚕️ Sanador — Médico de Batalla</strong>' +
+            '<button type="button" class="btn-sm btn-termis" onclick="window.FeatOps.usarSanador(' + bc + ')">⚕️ Tirar Curación (1d8 + ' + bc + ' BC)</button>' +
+          '</div>' +
+          '<div style="font-size:0.74rem;color:var(--text-muted);">Gasta 1 uso de Kit de Sanador: el aliado gasta 1 Dado de Golpe y recupera el resultado (repitiendo los 1) + ' + bc + ' BC.</div>' +
+        '</div>'
+      );
+    }
+
+    
+    [
+      { id: 'DOT_ORI_IMCL', nom: 'Iniciado en la Magia (Clérigo)', rx: /clerigo/ },
+      { id: 'DOT_ORI_IMDR', nom: 'Iniciado en la Magia (Druida)', rx: /druida/ },
+      { id: 'DOT_ORI_IMMA', nom: 'Iniciado en la Magia (Mago)', rx: /mago/ }
+    ].forEach(im => {
+      if (!poseeDote(dotes, im.id, null)) return;
+      const st = cfg.iniciadoMagia[im.id] || { aptitud: 'SAB', t1: '', t2: '', n1: '', usado: false };
+      const trucos = filtrarConjurosDB(0, im.rx, null, false);
+      const nv1 = filtrarConjurosDB(1, im.rx, null, false);
+
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head">' +
+            '<strong>✨ ' + escHtml(im.nom) + '</strong>' +
+            '<button type="button" class="btn-sm ' + (st.usado ? '' : 'btn-termis') + '" onclick="window.FeatOps.toggleIniciadoUsado(\'' + im.id + '\')">' +
+              (st.usado ? '✓ Gratis Usado (DL)' : '⚡ Lanzar Nv.1 Gratis (1/DL)') +
+            '</button>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<select style="width:95px;font-size:0.76rem;padding:4px;" onchange="window.FeatOps.setIniciado(\'' + im.id + '\',\'aptitud\',this.value)">' +
+              ['INT', 'SAB', 'CAR'].map(a => '<option value="' + a + '" ' + (st.aptitud === a ? 'selected' : '') + '>Apt: ' + a + '</option>').join('') +
+            '</select>' +
+            renderSelectConjuro(trucos, st.t1, "window.FeatOps.setIniciado('" + im.id + "','t1',this.value)", '-- Truco 1 --') +
+            renderSelectConjuro(trucos, st.t2, "window.FeatOps.setIniciado('" + im.id + "','t2',this.value)", '-- Truco 2 --') +
+            renderSelectConjuro(nv1, st.n1, "window.FeatOps.setIniciado('" + im.id + "','n1',this.value)", '-- Conjuro Nv.1 --') +
+          '</div>' +
+        '</div>'
+      );
+    });
+
+    
+    if (poseeDote(dotes, 'DOT_GEN_ADEP', /adepto elemental/)) {
+      const chips = ELEMENTOS_ADEPTO.map(el =>
+        '<button type="button" class="fo-chip ' + (cfg.adeptoElemento === el ? 'active' : '') +
+        '" onclick="window.FeatOps.setSimple(\'adeptoElemento\',\'' + escAttr(el) + '\')">' + escHtml(el) + '</button>'
+      ).join('');
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head"><strong>🔥 Adepto Elemental — Tipo de Daño</strong><span class="badge badge-termis">' + escHtml(cfg.adeptoElemento || 'Sin elegir') + '</span></div>' +
+          '<div class="fo-chips">' + chips + '</div>' +
+          '<div style="font-size:0.73rem;color:var(--text-muted);margin-top:4px;">Tus conjuros ignoran resistencia a este tipo y cualquier 1 en dados de daño cuenta como 2.</div>' +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_GEN_CRIT', /conjurador ritual/)) {
+      const rituales = filtrarConjurosDB(1, null, null, true);
+      const eleg = cfg.ritualConjuros;
+      const chips = rituales.slice(0, 18).map(r => {
+        const act = eleg.indexOf(r) !== -1;
+        return '<button type="button" class="fo-chip ' + (act ? 'active' : '') +
+          '" onclick="window.FeatOps.toggleLista(\'ritualConjuros\',\'' + escAttr(r) + '\',' + bc + ')">' + (act ? '✓ ' : '+ ') + escHtml(r) + '</button>';
+      }).join('');
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head">' +
+            '<strong>📜 Conjurador Ritual (' + eleg.length + '/' + bc + ' rituales Nv.1)</strong>' +
+            '<button type="button" class="btn-sm ' + (cfg.ritualRapidoUsado ? '' : 'btn-seel') + '" onclick="window.FeatOps.toggleBool(\'ritualRapidoUsado\')">' +
+              (cfg.ritualRapidoUsado ? '✓ Ritual Rápido Usado' : '⚡ Ritual Rápido (1/DL)') +
+            '</button>' +
+          '</div>' +
+          '<div class="fo-chips">' + (chips || '<em>Sin rituales Nv.1 en catálogo</em>') + '</div>' +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_GEN_LIDE', /lider inspirador/)) {
+      const apt = cfg.liderAptitud === 'SAB' ? 'SAB' : 'CAR';
+      const pgTempVal = Math.max(1, nivelTot + Number(mods[apt] || 0));
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head">' +
+            '<strong>🗣️ Líder Inspirador (+' + pgTempVal + ' PG temp. hasta 6 aliados)</strong>' +
+            '<div style="display:flex;gap:5px;align-items:center;">' +
+              '<select style="width:82px;font-size:0.75rem;padding:3px;" onchange="window.FeatOps.setSimple(\'liderAptitud\',this.value)">' +
+                '<option value="CAR" ' + (apt === 'CAR' ? 'selected' : '') + '>CAR</option>' +
+                '<option value="SAB" ' + (apt === 'SAB' ? 'selected' : '') + '>SAB</option>' +
+              '</select>' +
+              '<button type="button" class="btn-sm btn-termis" onclick="window.FeatOps.aplicarLider(' + pgTempVal + ')">Aplicar +' + pgTempVal + ' PG Temp</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size:0.73rem;color:var(--text-muted);">Tras Descanso Corto o Largo: otorga Nivel (' + nivelTot + ') + mod. ' + apt + ' = <strong>' + pgTempVal + ' PG temporales</strong>.</div>' +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_GEN_TELE', /telepatico/)) {
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head">' +
+            '<strong>🧠 Telepático (Telepatía 18 m)</strong>' +
+            '<button type="button" class="btn-sm ' + (cfg.telepaticoUsado ? '' : 'btn-seel') + '" onclick="window.FeatOps.toggleBool(\'telepaticoUsado\')">' +
+              (cfg.telepaticoUsado ? '✓ Detectar Pensamientos Usado (DL)' : '⚡ Detectar Pensamientos Gratis (1/DL)') +
+            '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_GEN_THAD', /tocado por las hadas/)) {
+      const opts = filtrarConjurosDB(1, null, /adivinacion|encantamiento/, false);
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head"><strong>🧚 Tocado por las Hadas</strong></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            renderSelectConjuro(opts, cfg.hadasConjuro, "window.FeatOps.setSimple('hadasConjuro',this.value)", '-- Conjuro Nv.1 (Adiv./Encant.) --') +
+            '<button type="button" class="btn-sm ' + (cfg.hadasPasoUsado ? '' : 'btn-termis') + '" onclick="window.FeatOps.toggleBool(\'hadasPasoUsado\')">' +
+              (cfg.hadasPasoUsado ? '✓ Paso Brumoso Usado' : '⚡ Paso Brumoso Gratis (1/DL)') +
+            '</button>' +
+            '<button type="button" class="btn-sm ' + (cfg.hadasNv1Usado ? '' : 'btn-seel') + '" onclick="window.FeatOps.toggleBool(\'hadasNv1Usado\')">' +
+              (cfg.hadasNv1Usado ? '✓ Nv.1 Usado' : '⚡ ' + escHtml(cfg.hadasConjuro || 'Conjuro Nv.1') + ' Gratis (1/DL)') +
+            '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_GEN_TSOM', /tocado por las sombras/)) {
+      const opts = filtrarConjurosDB(1, null, /ilusion|nigromancia/, false);
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head"><strong>🌑 Tocado por las Sombras</strong></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            renderSelectConjuro(opts, cfg.sombrasConjuro, "window.FeatOps.setSimple('sombrasConjuro',this.value)", '-- Conjuro Nv.1 (Ilus./Nigrom.) --') +
+            '<button type="button" class="btn-sm ' + (cfg.sombrasInvUsado ? '' : 'btn-termis') + '" onclick="window.FeatOps.toggleBool(\'sombrasInvUsado\')">' +
+              (cfg.sombrasInvUsado ? '✓ Invisibilidad Usada' : '⚡ Invisibilidad Gratis (1/DL)') +
+            '</button>' +
+            '<button type="button" class="btn-sm ' + (cfg.sombrasNv1Usado ? '' : 'btn-seel') + '" onclick="window.FeatOps.toggleBool(\'sombrasNv1Usado\')">' +
+              (cfg.sombrasNv1Usado ? '✓ Nv.1 Usado' : '⚡ ' + escHtml(cfg.sombrasConjuro || 'Conjuro Nv.1') + ' Gratis (1/DL)') +
+            '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_GEN_MENT', /mente aguda/)) {
+      const chips = ['Conocimiento Arcano', 'Historia', 'Investigación', 'Naturaleza', 'Religión'].map(h =>
+        '<button type="button" class="fo-chip ' + (cfg.menteAgudaHab === h ? 'active' : '') +
+        '" onclick="window.FeatOps.setSimple(\'menteAgudaHab\',\'' + escAttr(h) + '\')">' + escHtml(h) + '</button>'
+      ).join('');
+      tarjetas.push(
+        '<div class="fo-card"><div class="fo-card-head"><strong>📘 Mente Aguda — Habilidad (Comp. o Pericia)</strong><span class="badge badge-seel">Estudiar como AA</span></div><div class="fo-chips">' + chips + '</div></div>'
+      );
+    }
+    if (poseeDote(dotes, 'DOT_GEN_OBSE', /observador/)) {
+      const chips = ['Percepción', 'Investigación', 'Perspicacia'].map(h =>
+        '<button type="button" class="fo-chip ' + (cfg.observadorHab === h ? 'active' : '') +
+        '" onclick="window.FeatOps.setSimple(\'observadorHab\',\'' + escAttr(h) + '\')">' + escHtml(h) + '</button>'
+      ).join('');
+      tarjetas.push(
+        '<div class="fo-card"><div class="fo-card-head"><strong>👁️ Observador — Habilidad (Comp. o Pericia)</strong><span class="badge badge-seel">Buscar como AA</span></div><div class="fo-chips">' + chips + '</div></div>'
+      );
+    }
+
+    
+    if (poseeDote(dotes, 'DOT_EPI_ENER', /conservacion de energia/)) {
+      const eleg = cfg.epicoEnergia;
+      const chips = TIPOS_DANO_EPICO.map(t => {
+        const act = eleg.indexOf(t) !== -1;
+        return '<button type="button" class="fo-chip ' + (act ? 'active' : '') +
+          '" onclick="window.FeatOps.toggleLista(\'epicoEnergia\',\'' + escAttr(t) + '\',2)">' + (act ? '✓ ' : '+ ') + escHtml(t) + '</button>';
+      }).join('');
+      tarjetas.push(
+        '<div class="fo-card"><div class="fo-card-head"><strong>🌟 Don de la Conservación de Energía — 2 Resistencias (' + eleg.length + '/2)</strong></div><div class="fo-chips">' + chips + '</div></div>'
+      );
+    }
+    if (poseeDote(dotes, 'DOT_EPI_RECU', /don de la recuperacion/)) {
+      const disp = Math.max(0, 10 - Number(cfg.epicoRecupDadosGastados || 0));
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head"><strong>🌟 Don de la Recuperación — Reserva ' + disp + '/10 d10</strong>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-sm btn-termis" onclick="window.FeatOps.gastarDadoRecuperacion()" ' + (disp <= 0 ? 'disabled' : '') + '>🎲 Curar 1d10</button>' +
+              '<button type="button" class="btn-sm ' + (cfg.epicoUltimoAlientoUsado ? '' : 'btn-primary') + '" onclick="window.FeatOps.toggleBool(\'epicoUltimoAlientoUsado\')">' +
+                (cfg.epicoUltimoAlientoUsado ? '✓ Último Aliento Usado' : '⚡ Último Aliento (1/DL)') +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+    if (poseeDote(dotes, 'DOT_EPI_DEST', /don del destino/)) {
+      tarjetas.push(
+        '<div class="fo-card">' +
+          '<div class="fo-card-head"><strong>🌟 Don del Destino (±2d4 a un d20 a 18 m)</strong>' +
+            '<button type="button" class="btn-sm ' + (cfg.epicoDestinoUsado ? '' : 'btn-primary') + '" onclick="window.FeatOps.toggleBool(\'epicoDestinoUsado\')">' +
+              (cfg.epicoDestinoUsado ? '✓ Usado (Recarga en Ini/Descanso)' : '🎲 Usar ±2d4') +
+            '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    
+    let panel = document.getElementById('fo-panel-dotes');
+    if (tarjetas.length === 0) {
+      if (panel) panel.remove();
+    } else {
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'fo-panel-dotes';
+        panel.className = 'fo-panel';
+        boxDotes.parentNode.appendChild(panel);
+      }
+      panel.innerHTML =
+        '<div style="font-size:0.75rem;font-weight:700;color:var(--accent-brass);text-transform:uppercase;">⚙️ Opciones y Recursos Activos de tus Dotes</div>' +
+        tarjetas.join('');
+    }
+
+    
+    const boxComp = document.getElementById('box-competencias-resumen');
+    if (boxComp) {
+      const viejo = boxComp.querySelector('.fo-comp-tools');
+      if (viejo) viejo.remove();
+      const piezas = [];
+      if (cfg.fabricanteHerramientas.length) piezas.push('🔨 Artesano: ' + cfg.fabricanteHerramientas.join(', '));
+      if (cfg.musicoInstrumentos.length) piezas.push('🎵 Instrumentos: ' + cfg.musicoInstrumentos.join(', '));
+      if (cfg.habilidosoExtra.length) piezas.push('🎯 Habilidoso: ' + cfg.habilidosoExtra.join(', '));
+      if (cfg.adeptoElemento) piezas.push('🔥 Adepto Elemental: ' + cfg.adeptoElemento);
+      if (cfg.epicoEnergia.length) piezas.push('🌟 Resistencia Épica: ' + cfg.epicoEnergia.join(', '));
+
+      if (piezas.length > 0) {
+        const div = document.createElement('div');
+        div.className = 'fo-comp-tools';
+        div.style.cssText = 'margin-top:5px;padding:6px 8px;border-radius:6px;background:rgba(212,175,94,0.1);border:1px solid rgba(212,175,94,0.35);font-size:0.75rem;line-height:1.4;';
+        div.textContent = piezas.join(' · ');
+        boxComp.appendChild(div);
+      }
+    }
+  }
+
+  
+
+  function manejarDescansoLargoDotes() {
+    const cfg = asegurarConfigDotes();
+    const dotes = getDotesActivas(null);
+
+    
+    cfg.suerteGastados = 0;
+    cfg.ritualRapidoUsado = false;
+    cfg.liderUsado = false;
+    cfg.telepaticoUsado = false;
+    cfg.hadasPasoUsado = false;
+    cfg.hadasNv1Usado = false;
+    cfg.sombrasInvUsado = false;
+    cfg.sombrasNv1Usado = false;
+    cfg.epicoRecupDadosGastados = 0;
+    cfg.epicoUltimoAlientoUsado = false;
+    cfg.epicoDestinoUsado = false;
+    Object.keys(cfg.iniciadoMagia || {}).forEach(k => { cfg.iniciadoMagia[k].usado = false; });
+
+    
+    if (cfg.objetoFabricadoActual && typeof pj !== 'undefined' && pj && Array.isArray(pj.mochila)) {
+      pj.mochila = pj.mochila.filter(it => !it.fabricacionRapida);
+      cfg.objetoFabricadoActual = '';
+      if (window.InventoryOps && typeof window.InventoryOps.refrescar === 'function') {
+        window.InventoryOps.refrescar();
+      }
+    }
+
+    if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+
+    
+    if (poseeDote(dotes, 'DOT_ORI_FABR', /fabricante/)) {
+      setTimeout(abrirModalFabricar, 250);
+    }
+  }
+
+  if (typeof crearEstadoInicial === 'function') {
+    const _origCrear_FO = crearEstadoInicial;
+    crearEstadoInicial = function () {
+      const base = _origCrear_FO();
+      base.dotesConfig = crearConfigDotesDefecto();
+      return base;
+    };
+  }
+
+  if (typeof normalizarPJ === 'function') {
+    const _origNorm_FO = normalizarPJ;
+    normalizarPJ = function (raw) {
+      const merged = _origNorm_FO(raw);
+      merged.dotesConfig = Object.assign(crearConfigDotesDefecto(), merged.dotesConfig || {});
+      return merged;
+    };
+  }
+
+  if (typeof recalcularYRenderizar === 'function') {
+    const _origRecalc_FO = recalcularYRenderizar;
+    recalcularYRenderizar = function (resetPGSiSube) {
+      _origRecalc_FO(resetPGSiSube);
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      renderPanelDotes(calc);
+    };
+  }
+
+  window.FeatOps = {
+    tieneFabricante: function (calc) {
+      return poseeDote(getDotesActivas(calc), 'DOT_ORI_FABR', /fabricante/);
+    },
+    esItemNoMagico: function (item) {
+      if (!item) return false;
+      if (item.Tipo_Registro === 'Servicio' || item.Bloque_O_Plaza === 'Mercado_Negro') return false;
+      const blob = norm((item.Nombre || '') + ' ' + (item.Tipo_Registro || '') + ' ' + (item.Descripcion_Y_Reglas || ''));
+      if (/\bseel\b|\btermis\b|nucleo arcano|brazalete|magico|magica|suero regenerativo|ampolla sinaptica|pocion|elixir/.test(blob)) {
+        return false;
+      }
+      return true;
+    },
+    abrirModalFabricar: abrirModalFabricar,
+    cerrarModalFabricar: function () {
+      const m = document.getElementById('modal-fo-fabricante');
+      if (m) m.classList.remove('open');
+    },
+    fabricarObjeto: fabricarObjetoRapido,
+    toggleLista: function (campo, valor, limite) {
+      const cfg = asegurarConfigDotes();
+      const arr = cfg[campo] || [];
+      const idx = arr.indexOf(valor);
+      if (idx >= 0) {
+        arr.splice(idx, 1);
+      } else {
+        if (arr.length >= limite) {
+          if (typeof showToast === 'function') showToast('Límite alcanzado (' + limite + '). Desmarca uno para cambiarlo.', true);
+          return;
+        }
+        arr.push(valor);
+      }
+      cfg[campo] = arr;
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    },
+    setSimple: function (campo, valor) {
+      const cfg = asegurarConfigDotes();
+      cfg[campo] = valor;
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    },
+    toggleBool: function (campo) {
+      const cfg = asegurarConfigDotes();
+      cfg[campo] = !cfg[campo];
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    },
+    toggleSuerte: function (idx, maxBc) {
+      const cfg = asegurarConfigDotes();
+      const disp = Math.max(0, maxBc - Number(cfg.suerteGastados || 0));
+      cfg.suerteGastados = idx < disp ? Math.min(maxBc, (cfg.suerteGastados || 0) + 1) : Math.max(0, (cfg.suerteGastados || 0) - 1);
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    },
+    setIniciado: function (idDote, campo, valor) {
+      const cfg = asegurarConfigDotes();
+      if (!cfg.iniciadoMagia[idDote]) cfg.iniciadoMagia[idDote] = { aptitud: 'SAB', t1: '', t2: '', n1: '', usado: false };
+      cfg.iniciadoMagia[idDote][campo] = valor;
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    },
+    toggleIniciadoUsado: function (idDote) {
+      const cfg = asegurarConfigDotes();
+      if (!cfg.iniciadoMagia[idDote]) cfg.iniciadoMagia[idDote] = { aptitud: 'SAB', t1: '', t2: '', n1: '', usado: false };
+      cfg.iniciadoMagia[idDote].usado = !cfg.iniciadoMagia[idDote].usado;
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+    },
+    usarSanador: function (bc) {
+      let r = Math.floor(Math.random() * 8) + 1;
+      const rep = (r === 1);
+      if (rep) r = Math.floor(Math.random() * 8) + 1;
+      const tot = r + bc;
+      if (typeof showToast === 'function') {
+        showToast('⚕️ Médico de Batalla: [' + r + (rep ? ' (1 repetido)' : '') + '] + ' + bc + ' BC = +' + tot + ' PG (gasta 1 uso de Kit de Sanador).');
+      }
+    },
+    aplicarLider: function (pgTempVal) {
+      if (typeof pj !== 'undefined' && pj) {
+        pj.pgTemp = Math.max(Number(pj.pgTemp || 0), pgTempVal);
+        if (document.getElementById('inp-pg-temp')) document.getElementById('inp-pg-temp').value = pj.pgTemp;
+      }
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+      if (typeof showToast === 'function') showToast('🗣️ Discurso Inspirador: +' + pgTempVal + ' PG temporales aplicados (también a hasta 6 aliados).');
+    },
+    gastarDadoRecuperacion: function () {
+      const cfg = asegurarConfigDotes();
+      if ((cfg.epicoRecupDadosGastados || 0) >= 10) return;
+      cfg.epicoRecupDadosGastados = Number(cfg.epicoRecupDadosGastados || 0) + 1;
+      const r = Math.floor(Math.random() * 10) + 1;
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      if (typeof pj !== 'undefined' && pj && calc) {
+        pj.pgActual = Math.min(calc.pgMax, Number(pj.pgActual || 0) + r);
+      }
+      if (typeof recalcularYRenderizar === 'function') recalcularYRenderizar(false);
+      if (typeof showToast === 'function') showToast('🌟 Don de la Recuperación: +' + r + ' PG (quedan ' + (10 - cfg.epicoRecupDadosGastados) + '/10 d10).');
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const btnLargo = document.getElementById('btn-descanso-largo');
+    if (btnLargo) {
+      btnLargo.addEventListener('click', manejarDescansoLargoDotes);
+    }
+    setTimeout(function () {
+      const calc = (typeof calcularTodo === 'function') ? calcularTodo() : null;
+      renderPanelDotes(calc);
+    }, 950);
+  });
 })();
 </script></body>
 </html>
