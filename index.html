@@ -9278,7 +9278,7 @@ function comprarArticuloWO(itemId) {
 
   
   if (window.InventoryOps && typeof window.InventoryOps.agregarDesdeTienda === 'function') {
-    if (!/vial de termis médico|carga de seel refinado/i.test(String(item.Nombre || ''))) {
+    if (item.ID !== 'CON_TER_MED' && item.ID !== 'CON_SEE_CAR') {
       window.InventoryOps.agregarDesdeTienda(item, 1);
     }
     setTimeout(() => window.InventoryOps.refrescar(), 60);
@@ -13577,13 +13577,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (enRefrescoIO) return;
     enRefrescoIO = true;
     try {
-      if (typeof recalcularYRenderizar === 'function') { recalcularYRenderizar(false); return; }
-    } catch (e) {}
-    try {
-      if (typeof renderizarTodo === 'function') { renderizarTodo(); return; }
-    } catch (e) {}
-    if (typeof window.renderizarTodo === 'function') window.renderizarTodo();
-    enRefrescoIO = false;
+      if (typeof recalcularYRenderizar === 'function') {
+        recalcularYRenderizar(false);
+      } else if (typeof renderizarTodo === 'function') {
+        renderizarTodo();
+      } else if (typeof window.renderizarTodo === 'function') {
+        window.renderizarTodo();
+      }
+    } finally {
+      enRefrescoIO = false;
+    }
   }
 
   function tirarExpresion(expr) {
@@ -14785,8 +14788,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const nExp = nivelDe(clases, /explorador/);
     if (nExp >= 1) periciasEsperadas += (nExp >= 9 ? 3 : 1);
     if (nivelDe(clases, /mago/) >= 2) periciasEsperadas += 1;
-    if (tieneDote(/experto en habilidades|DOT_GEN_EHAB/, calc)) periciasEsperadas += 1;
-    if (tieneDote(/don de la habilidad|DOT_EPI_HABI/, calc)) periciasEsperadas += 1;
+    if (tieneDote(/experto en habilidades|DOT_GEN_EHAB/i, calc)) periciasEsperadas += 1;
+    if (tieneDote(/don de la habilidad|DOT_EPI_HABI/i, calc)) periciasEsperadas += 1;
 
     let periciasMarcadas = 0;
     const habObj = cur.habilidades || cur.skills || {};
@@ -14825,7 +14828,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nivelDe(clases, /paladin/) >= 1) m = Math.max(m, 2);
     if (nivelDe(clases, /explorador/) >= 1) m = Math.max(m, 2);
     if (nivelDe(clases, /picaro/) >= 1) m = Math.max(m, 2);
-    if (tieneDote(/maestro de armas|DOT_GEN_MARM/)) m += 1;
+    if (tieneDote(/maestro de armas|DOT_GEN_MARM/i)) m += 1;
     return m;
   }
 
@@ -14899,10 +14902,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    if (tieneDote(/iniciado marcial|DOT_GEN_IMAR/)) prof.marciales = true;
-    if (tieneDote(/maestro de armaduras ligeras|DOT_GEN_ALIG/)) { prof.armaduras.add('Ligeras'); prof.armaduras.add('Escudos'); }
-    if (tieneDote(/maestro de armaduras medias|DOT_GEN_AMED/)) prof.armaduras.add('Medias');
-    if (tieneDote(/maestro de armaduras pesadas|DOT_GEN_APES/)) prof.armaduras.add('Pesadas');
+    if (tieneDote(/iniciado marcial|DOT_GEN_IMAR/i)) prof.marciales = true;
+    if (tieneDote(/maestro de armaduras ligeras|DOT_GEN_ALIG/i)) { prof.armaduras.add('Ligeras'); prof.armaduras.add('Escudos'); }
+    if (tieneDote(/maestro de armaduras medias|DOT_GEN_AMED/i)) prof.armaduras.add('Medias');
+    if (tieneDote(/maestro de armaduras pesadas|DOT_GEN_APES/i)) prof.armaduras.add('Pesadas');
 
     if (prof.marciales) prof.etiquetasArmas.push('Armas marciales');
     else {
@@ -14982,17 +14985,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (celdas.length < 5) return;
 
         
-        celdas[0].querySelectorAll('.cc-wp-badge, .cc-mast-btn').forEach(el => el.remove());
+        celdas[0].querySelectorAll('.cc-wp-wrap, .cc-wp-badge, .cc-mast-btn').forEach(el => el.remove());
 
         
         const clonC0 = celdas[0].cloneNode(true);
-        clonC0.querySelectorAll('.io-ammo-inline, .cc-wp-badge, .cc-mast-btn').forEach(el => el.remove());
+        clonC0.querySelectorAll('.io-ammo-inline, .cc-wp-wrap, .cc-wp-badge, .cc-mast-btn').forEach(el => el.remove());
         const nombreArma = (clonC0.textContent || '').trim();
         if (!nombreArma) return;
 
         const armaObj = buscarArmaEnDB(nombreArma);
         const textoProps = (celdas[4].textContent || '').trim();
         const comp = esCompetenteEnArma(armaObj, nombreArma + ' ' + textoProps, prof);
+
+        const wrapCC = document.createElement('div');
+        wrapCC.className = 'cc-wp-wrap';
 
         
         const bComp = document.createElement('span');
@@ -15001,8 +15007,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bComp.title = comp
           ? 'Tu clase, subclase o dotes otorgan competencia con esta arma (+' + bc + ' BC incluido).'
           : 'No eres competente con esta arma: se ha restado tu Bonificador por Competencia (-' + bc + ') del ataque.';
-        celdas[0].appendChild(document.createElement('br'));
-        celdas[0].appendChild(bComp);
+        wrapCC.appendChild(bComp);
 
         
         const celHit = celdas[1];
@@ -15034,7 +15039,10 @@ document.addEventListener('DOMContentLoaded', () => {
           btnM.addEventListener('click', function () {
             window.ClassChoices.toggleMaestria(claveArma, maxMaestrias);
           });
-          celdas[0].appendChild(btnM);
+          wrapCC.appendChild(btnM);
+        }
+
+        celdas[0].appendChild(wrapCC);
         }
       });
     } finally {
@@ -15100,12 +15108,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nivelDe(clases, /paladin/) >= 2 && ec.estiloPaladin === 'Guerrero Bendito') trucosExtra += 2;
 
     const lblTrucos = document.getElementById('lbl-magia-trucos');
-    if (lblTrucos && trucosExtra > 0 && !lblTrucos.getAttribute('data-cc-applied')) {
+    if (lblTrucos && trucosExtra > 0 && !lblTrucos.querySelector('.cc-trucos-tag')) {
       const m = (lblTrucos.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
       if (m) {
         lblTrucos.innerHTML = m[1] + ' / ' + (Number(m[2]) + trucosExtra) +
-          ' <span style="font-size:0.66rem;color:var(--accent-termis);font-weight:700;">(+' + trucosExtra + ')</span>';
-        lblTrucos.setAttribute('data-cc-applied', '1');
+          ' <span class="cc-trucos-tag" style="font-size:0.66rem;color:var(--accent-termis);font-weight:700;">(+' + trucosExtra + ')</span>';
       }
     }
 
@@ -16979,7 +16986,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
 
   function renderAnexoImpresion() {
-    const main = document.querySelector('main.container') || document.body;
+    const main = document.body;
     if (!main || typeof pj === 'undefined' || !pj) return;
 
     let box = document.getElementById('po-print-addon');
@@ -17188,6 +17195,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (bono > 0) {
         if (typeof calc.prMax === 'number') calc.prMax += bono;
+        if (typeof calc.prTotal === 'number') calc.prTotal += bono;
         if (typeof calc.prDisp === 'number') calc.prDisp += bono;
         if (typeof calc.prActual === 'number') calc.prActual += bono;
         if (calc.kaestra && typeof calc.kaestra.prMax === 'number') calc.kaestra.prMax += bono;
